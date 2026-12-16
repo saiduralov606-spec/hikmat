@@ -301,13 +301,13 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
 
         {/* Past: matn, paket tugmasi, izoh va like */}
         {(story.caption || story.package_id != null || reactable) && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-16">
-            {story.caption && <p className="m-0 whitespace-pre-line text-[15px] font-semibold leading-snug text-white">{story.caption}</p>}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/55 via-black/15 to-transparent px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-16">
+            {story.caption && <p className="m-0 whitespace-pre-line text-[15px] font-semibold leading-snug text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{story.caption}</p>}
             {story.package_id != null && (
               <button
                 type="button"
                 onClick={openPackage}
-                className={cn('pointer-events-auto inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-sand px-5 text-[15px] font-extrabold text-sand-on')}
+                className="pointer-events-auto inline-flex h-12 items-center justify-center gap-2 rounded-btn border border-white/35 bg-white/15 px-5 text-[15px] font-extrabold text-white shadow-[0_4px_24px_rgba(0,0,0,0.18)] backdrop-blur-md backdrop-saturate-150 transition-colors active:bg-white/25"
               >
                 Paketni ko'rish
                 <ArrowRight size={18} strokeWidth={2.4} aria-hidden />
