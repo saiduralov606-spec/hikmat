@@ -3,7 +3,7 @@
 export const QUOTES = [
   "Qalbingiz Ka'bani sog'insa, demak niyat vaqti kelgan.",
   "Eng go'zal safar — Alloh sari qo'yilgan qadam.",
-  "Siz duo qiling, Alloh yo'lini ochsin.",
+  'Robbimiz barchamizga Baytulloh ziyoratini nasib etsin.',
   "Allohning uyiga mehmon bo'lish — ulug' ne'mat.",
   'Bir niyat, ming duo, bir muqaddas manzil.',
 ] as const
