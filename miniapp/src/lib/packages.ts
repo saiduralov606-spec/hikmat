@@ -53,3 +53,58 @@ export function prepayment(rules: BookingRules, total: number, passengers: numbe
   if (rules.prepayment_mode === 'per_passenger') return Math.min(v * passengers, total)
   return Math.round(total * v) / 100
 }
+
+/* ---------- Katalog tepasidagi karusel ---------- */
+
+export type FeaturedKind = 'cheapest' | 'last_seats' | 'soon' | 'ramadan' | 'premium'
+
+export type Featured = { kind: FeaturedKind; pkg: PublicPackage; group: PublicGroup; price: number | null }
+
+const SOON_DAYS = 30
+const DAY_MS = 86_400_000
+
+/**
+ * Eng qiziqarli takliflar — admin hech narsa belgilamaydi, ma'lumotdan o'zi tanlanadi:
+ * eng arzon, joyi tugayotgan, tez orada uchadigan, Ramazon va eng qulay (eng qimmat) paket.
+ * Har paket bir marta chiqadi; faqat bron qilsa bo'ladigan sanalar olinadi.
+ */
+export function pickFeatured(
+  packages: PublicPackage[],
+  isRamadan: (iso: string) => boolean,
+  today: Date = new Date(),
+  limit = 5,
+): Featured[] {
+  const options = packages.flatMap((pkg) =>
+    pkg.groups.filter(bookable).map((group) => ({ pkg, group, price: packagePrice(pkg, group) })),
+  )
+  if (options.length === 0) return []
+  const byDate = [...options].sort((a, b) => a.group.departure_date.localeCompare(b.group.departure_date))
+  const priced = options.filter((o) => o.price !== null)
+  const days = (iso: string) => (new Date(`${iso}T00:00:00`).getTime() - today.getTime()) / DAY_MS
+
+  // Har toifa — nomzodlar tartibi; karuselda hali yo'q birinchi paket olinadi
+  const candidates: [FeaturedKind, typeof options][] = [
+    ['last_seats', byDate.filter((o) => o.group.free_seats <= 10).sort((a, b) => a.group.free_seats - b.group.free_seats)],
+    ['cheapest', [...priced].sort((a, b) => a.price! - b.price!).slice(0, 1)],
+    ['premium', [...priced].sort((a, b) => b.price! - a.price!).slice(0, 1)],
+    ['ramadan', byDate.filter((o) => isRamadan(o.group.departure_date))],
+    ['soon', byDate.filter((o) => days(o.group.departure_date) <= SOON_DAYS)],
+  ]
+
+  const seen = new Set<number>()
+  const out: Featured[] = []
+  for (const [kind, list] of candidates) {
+    const o = list.find((x) => !seen.has(x.pkg.id))
+    if (!o) continue
+    seen.add(o.pkg.id)
+    out.push({ kind, ...o })
+  }
+  // Kam bo'lsa — qolgan paketlarning eng yaqin sanasi bilan to'ldiriladi
+  for (const o of byDate) {
+    if (out.length >= Math.min(limit, 3)) break
+    if (seen.has(o.pkg.id)) continue
+    seen.add(o.pkg.id)
+    out.push({ kind: 'soon', ...o })
+  }
+  return out.slice(0, limit)
+}

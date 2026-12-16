@@ -3,12 +3,13 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/Button'
 import { Card } from '../components/Card'
+import { FeaturedCarousel } from '../components/FeaturedCarousel'
 import { Chip, FilterChip, type ChipTone } from '../components/Chip'
 import { Photo } from '../components/Photo'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
 import { useApi } from '../lib/api'
 import { dateRange, isRamadan, monthName, money } from '../lib/format'
-import { bookable, nearestGroup, nightsText, packagePrice } from '../lib/packages'
+import { bookable, nearestGroup, nightsText, packagePrice, pickFeatured } from '../lib/packages'
 import { haptic } from '../lib/telegram'
 import type { PublicGroup, PublicPackage } from '../lib/types'
 
@@ -40,6 +41,7 @@ export function CatalogPage() {
   const [filterKey, setFilterKey] = useState('all')
 
   const filters = useMemo(() => buildFilters(data ?? []), [data])
+  const featured = useMemo(() => pickFeatured(data ?? [], isRamadan), [data])
   const filter = filters.find((f) => f.key === filterKey) ?? ALL
 
   const items = useMemo(
@@ -73,6 +75,14 @@ export function CatalogPage() {
         <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">Assalomu alaykum!</h1>
         <p className="m-0 text-sm text-ink-muted">Sizga mos Umra paketini tanlang</p>
       </div>
+
+      {!data && !error ? (
+        <div className="px-screen pb-[14px]" aria-hidden>
+          <Skeleton className="h-[212px] w-full rounded-card-lg" />
+        </div>
+      ) : (
+        <FeaturedCarousel items={featured} />
+      )}
 
       {filters.length > 1 && (
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-screen pb-[14px]" role="group" aria-label="Oy bo'yicha saralash">
