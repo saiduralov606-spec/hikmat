@@ -9,7 +9,7 @@ export default {
     extend: {
       colors: {
         primary: { DEFAULT: '#3E5A1F', dark: '#2A3E12', tint: '#E9EEDF', onDark: '#DCE5CB' },
-        sand: { DEFAULT: '#C9965A', on: '#2A1A06' },
+        sand: { DEFAULT: '#C9965A', on: '#2A1A06', dark: '#A9773F' },
         bg: '#F6F0E6',
         surface: { DEFAULT: '#FFFFFF', muted: '#FBF8F2' },
         line: { DEFAULT: '#E4DCCD', soft: '#EFE8DB' },
@@ -20,7 +20,7 @@ export default {
         neutral: { bg: '#F1ECE2' },
         // Ijtimoiy tarmoqlar belgisi (taniqli bo'lishi uchun o'z ranglarida)
         ig: { from: '#F58529', via: '#DD2A7B', to: '#8134AF' },
-        tg: '#229ED9',
+        tg: { DEFAULT: '#229ED9', light: '#2AABEE' },
         like: '#FF3B5C', // istoriyadagi ❤ (qora fon ustida yorqin bo'lishi kerak)
       },
       fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'] },

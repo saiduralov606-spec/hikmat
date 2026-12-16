@@ -5,6 +5,7 @@ import { buttonClass } from '../components/Button'
 import { Card } from '../components/Card'
 import { FeaturedCarousel } from '../components/FeaturedCarousel'
 import { Chip, FilterChip, type ChipTone } from '../components/Chip'
+import { ContactBlock } from '../components/ContactBlock'
 import { Photo } from '../components/Photo'
 import { QuoteCard } from '../components/QuoteCard'
 import { StoryLogo } from '../components/StoryLogo'
@@ -110,7 +111,8 @@ export function CatalogPage() {
         ) : (
           items.map(({ p, groups }, i) => <PackageCard key={p.id} pkg={p} groups={groups} index={i} filtered={filter !== ALL} />)
         )}
-        {data && <QuoteCard text={quoteOfDay()} className="mt-1" />}
+        {data && <ContactBlock className="mt-4" />}
+        {data && <QuoteCard text={quoteOfDay()} className="mt-2" />}
       </main>
     </div>
   )

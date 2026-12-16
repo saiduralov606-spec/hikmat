@@ -1,13 +1,13 @@
-import { ChevronDown, ChevronRight, Heart, MapPin, MessageCircle, Phone, PhoneCall, Send } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { ContactBlock } from '../components/ContactBlock'
 import { QuoteCard } from '../components/QuoteCard'
 import { MOTTO } from '../lib/quotes'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/Button'
-import { Skeleton } from '../components/States'
 import { useApi } from '../lib/api'
-import { haptic, openExternal, openTelegram } from '../lib/telegram'
-import type { BookingRules, Contacts } from '../lib/types'
+import { haptic } from '../lib/telegram'
+import type { BookingRules } from '../lib/types'
 
 type Faq = { q: string; a: ReactNode }
 
@@ -18,7 +18,6 @@ type Faq = { q: string; a: ReactNode }
  * AI yordamchi keyingi bosqichda qo'shiladi.
  */
 export function HelpPage() {
-  const contacts = useApi<Contacts>('/public/contacts')
   const rules = useApi<BookingRules>('/public/booking-rules')
 
   return (
@@ -28,7 +27,7 @@ export function HelpPage() {
         <p className="m-0 text-sm text-ink-muted">Savolingiz bo'lsa, biz bilan bog'laning</p>
       </header>
 
-      <ContactCard data={contacts.data} loading={!contacts.data && !contacts.error} />
+      <ContactBlock />
 
       <section className="flex flex-col gap-2.5" aria-labelledby="faq-title">
         <h2 id="faq-title" className="m-0 text-base font-extrabold">
@@ -53,129 +52,6 @@ export function HelpPage() {
         Paketlarni ko'rish
       </Link>
     </div>
-  )
-}
-
-function ContactCard({ data, loading }: { data?: Contacts; loading: boolean }) {
-  if (loading) return <Skeleton className="h-72 w-full rounded-card" />
-  const phones = data?.phones ?? (data?.phone ? [data.phone] : [])
-  const bot = data?.bot_username
-
-  return (
-    <section className="flex flex-col gap-2.5" aria-labelledby="contact-title">
-      <h2 id="contact-title" className="m-0 text-base font-extrabold">
-        Biz bilan bog'laning
-      </h2>
-      <div className="flex flex-col overflow-hidden rounded-card bg-surface shadow-card">
-        {phones.map((p) => (
-          <ContactRow
-            key={p}
-            href={`tel:${p.replace(/[^\d+]/g, '')}`}
-            icon={<Phone size={20} strokeWidth={2.2} aria-hidden />}
-            iconClass="bg-primary text-white"
-            title={p}
-            subtitle="Qo'ng'iroq qilish"
-            action={<PhoneCall size={18} strokeWidth={2.2} aria-hidden />}
-          />
-        ))}
-        {data?.instagram && (
-          <ContactRow
-            onClick={() => openExternal(`https://instagram.com/${data.instagram}`)}
-            icon={<InstagramIcon />}
-            iconClass="bg-gradient-to-tr from-ig-from via-ig-via to-ig-to text-white"
-            title={`@${data.instagram}`}
-            subtitle="Instagram"
-          />
-        )}
-        {data?.telegram_channel && (
-          <ContactRow
-            onClick={() => openTelegram(`https://t.me/${data.telegram_channel}`)}
-            icon={<Send size={19} strokeWidth={2.2} className="-ml-0.5 mt-0.5" aria-hidden />}
-            iconClass="bg-tg text-white"
-            title="Telegram kanal"
-            subtitle={data.telegram_channel_title ?? `@${data.telegram_channel}`}
-          />
-        )}
-        {bot && (
-          <ContactRow
-            onClick={() => openTelegram(`https://t.me/${bot}`)}
-            icon={<MessageCircle size={20} strokeWidth={2.2} aria-hidden />}
-            iconClass="bg-primary-tint text-primary"
-            title="Botga yozish"
-            subtitle="Savolingizni shu yerda qoldiring"
-          />
-        )}
-        {data?.address && (
-          <ContactRow
-            icon={<MapPin size={20} strokeWidth={2.2} aria-hidden />}
-            iconClass="bg-primary-tint text-primary"
-            title={data.address}
-            subtitle="Ofis manzili"
-          />
-        )}
-      </div>
-
-      {data?.note && (
-        <div className="flex flex-col items-center gap-1.5 px-6 pt-3 text-center">
-          <span className="text-[12px] font-extrabold uppercase tracking-[3px] text-primary">Hikmat Travel</span>
-          <p className="m-0 text-[15px] font-semibold leading-[1.45] text-ink-2">
-            {data.note}{' '}
-            <Heart size={16} strokeWidth={2.2} className="-mt-0.5 inline fill-sand text-sand" aria-hidden />
-          </p>
-        </div>
-      )}
-    </section>
-  )
-}
-
-/** Aloqa qatori: butun qator bosiladi (telefon — tel: havola, tarmoqlar — tashqi havola). */
-function ContactRow(props: {
-  icon: ReactNode
-  iconClass: string
-  title: string
-  subtitle: string
-  href?: string
-  onClick?: () => void
-  action?: ReactNode
-}) {
-  const body = (
-    <>
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${props.iconClass}`}>{props.icon}</span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[16px] font-extrabold tracking-[-0.1px] text-ink">{props.title}</span>
-        <span className="text-[13px] text-ink-muted">{props.subtitle}</span>
-      </span>
-      {(props.href || props.onClick) && (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary-dark">
-          {props.action ?? <ChevronRight size={18} strokeWidth={2.4} aria-hidden />}
-        </span>
-      )}
-    </>
-  )
-  const cls = 'flex min-h-[68px] w-full items-center gap-3 border-t border-line-soft px-4 py-3 text-left first:border-t-0'
-  if (props.href)
-    return (
-      <a href={props.href} onClick={() => haptic('light')} className={`${cls} active:bg-surface-muted`}>
-        {body}
-      </a>
-    )
-  if (props.onClick)
-    return (
-      <button type="button" onClick={() => { haptic('light'); props.onClick!() }} className={`${cls} active:bg-surface-muted`}>
-        {body}
-      </button>
-    )
-  return <div className={cls}>{body}</div>
-}
-
-/** Instagram belgisi (lucide'da brend ikonkalari yo'q). */
-function InstagramIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
-    </svg>
   )
 }
 
