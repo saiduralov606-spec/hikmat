@@ -2399,3 +2399,7 @@ fieldset.plain legend {
     width: 100%;
   }
 }
+.story-controls .link-btn {
+  align-self: flex-start;
+  font-size: 0.85rem;
+}
