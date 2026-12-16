@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DEFAULT_EDIT, StoryEditor, type StoryEdit } from '../components/StoryEditor'
 import { Badge, Dialog, ErrorText } from '../components/ui'
 import { api, storyUrl, uploadWithProgress } from '../lib/api'
 import { dateTime } from '../lib/format'
-import type { Package, Story } from '../lib/types'
+import type { Package, Story, StoryReaction } from '../lib/types'
 import { errText, useApi } from '../lib/useApi'
 
 /**
@@ -46,6 +47,12 @@ export function StoriesPage() {
   const now = Date.now()
   const pkgName = (id: number | null) => packages.data?.find((p) => p.id === id)?.name
   const live = (data ?? []).filter((s) => stateOf(s, now).tone === 'good').length
+  const [params, setParams] = useSearchParams()
+  const tab = (params.get('tab') ?? 'stories') as 'stories' | 'comments' | 'likes'
+  const storyFilter = params.get('story') ?? ''
+  const go = (t: string, story = '') => setParams(Object.fromEntries(Object.entries({ tab: t === 'stories' ? '' : t, story }).filter(([, v]) => v)))
+  const totalLikes = (data ?? []).reduce((n, s) => n + s.likes_count, 0)
+  const totalComments = (data ?? []).reduce((n, s) => n + s.comments_count, 0)
 
   async function act(s: Story, run: () => Promise<unknown>) {
     setBusyId(s.id)
@@ -72,15 +79,24 @@ export function StoriesPage() {
         <button className="btn btn-primary" onClick={() => setAdding(true)}>+ Istoriya qo'shish</button>
       </div>
 
+      <div className="segmented story-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'stories'} onClick={() => go('stories')}>Istoriyalar <span className="tab-n">{data?.length ?? 0}</span></button>
+        <button role="tab" aria-selected={tab === 'comments'} onClick={() => go('comments', storyFilter)}>Izohlar <span className="tab-n">{totalComments}</span></button>
+        <button role="tab" aria-selected={tab === 'likes'} onClick={() => go('likes', storyFilter)}>Like'lar <span className="tab-n">{totalLikes}</span></button>
+      </div>
+
       {error && <p className="form-error">{error}</p>}
       <ErrorText error={actionError} />
-      {data?.length === 0 && (
+      {tab !== 'stories' && (
+        <Reactions kind={tab} stories={data ?? []} storyId={storyFilter} onStory={(id) => go(tab, id)} onChanged={reload} />
+      )}
+      {tab === 'stories' && data?.length === 0 && (
         <div className="card">
           <p className="muted">Hali istoriya yo'q. Rasm yoki video qo'shing — mijozlar Mini App'da logotipni bosib ko'radi.</p>
         </div>
       )}
 
-      <div className="story-grid">
+      {tab === 'stories' && <div className="story-grid">
         {data?.map((s) => {
           const st = stateOf(s, now)
           return (
@@ -101,6 +117,14 @@ export function StoriesPage() {
                   {s.package_id && <div><dt>Tugma</dt><dd>{pkgName(s.package_id) ?? `Paket #${s.package_id}`}</dd></div>}
                   <div><dt>Qo'yilgan</dt><dd>{dateTime(s.created_at)}</dd></div>
                 </dl>
+                <div className="story-reacts">
+                  <button type="button" className="story-react" onClick={() => go('likes', String(s.id))} title="Like bosganlar">
+                    <HeartIcon /> {s.likes_count}
+                  </button>
+                  <button type="button" className="story-react" onClick={() => go('comments', String(s.id))} title="Izohlar">
+                    <CommentIcon /> {s.comments_count}
+                  </button>
+                </div>
                 <div className="story-actions">
                   <button className="btn btn-sm" disabled={busyId === s.id}
                     onClick={() => act(s, () => api(`/stories/${s.id}`, { method: 'PATCH', body: JSON.stringify({ is_active: !s.is_active }) }))}>
@@ -121,7 +145,7 @@ export function StoriesPage() {
             </article>
           )
         })}
-      </div>
+      </div>}
 
       <Dialog wide open={adding} title="Yangi istoriya" onClose={() => setAdding(false)}>
         {adding && <StoryForm packages={packages.data ?? []} onSaved={async () => { setAdding(false); await reload() }} />}
@@ -250,5 +274,95 @@ function StoryForm({ packages, onSaved }: { packages: Package[]; onSaved: () => 
       )}
       <button className="btn btn-primary" disabled={busy || !file}>{busy ? 'Yuklanmoqda…' : 'Joylash'}</button>
     </form>
+  )
+}
+
+
+/** Izohlar yoki like'lar ro'yxati (alohida tablarda). Istoriya bo'yicha saralash mumkin. */
+function Reactions({ kind, stories, storyId, onStory, onChanged }: {
+  kind: 'comments' | 'likes'
+  stories: Story[]
+  storyId: string
+  onStory: (id: string) => void
+  onChanged: () => void
+}) {
+  const { data, error, reload } = useApi<StoryReaction[]>(`/stories/${kind}${storyId ? `?story_id=${storyId}` : ''}`)
+  const [busy, setBusy] = useState<number | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const isComments = kind === 'comments'
+  const label = (s: Story) => `#${s.id} · ${s.media_type === 'video' ? 'Video' : 'Rasm'}${s.caption ? ` — ${s.caption.slice(0, 40)}` : ''}`
+
+  async function remove(c: StoryReaction) {
+    if (!confirm("Izoh o'chirilsinmi?")) return
+    setBusy(c.id)
+    setActionError(null)
+    try {
+      await api(`/stories/comments/${c.id}`, { method: 'DELETE' })
+      await reload()
+      onChanged()
+    } catch (e) {
+      setActionError(errText(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="card story-reactions">
+      <div className="story-reactions-head">
+        <select className="input select-inline" value={storyId} onChange={(e) => onStory(e.target.value)} aria-label="Istoriya">
+          <option value="">Barcha istoriyalar</option>
+          {stories.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
+        </select>
+        <span className="muted small">
+          {isComments ? 'Izohlar faqat sizga ko\'rinadi, boshqa mijozlarga emas.' : "Like bosgan mijozlar (eng yangisi tepada)."}
+        </span>
+      </div>
+      {error && <p className="form-error">{error}</p>}
+      <ErrorText error={actionError} />
+      {data?.length === 0 && <p className="muted">{isComments ? "Hali izoh yo'q." : "Hali like yo'q."}</p>}
+
+      <ul className="reaction-list">
+        {data?.map((r) => (
+          <li key={r.id} className="reaction">
+            <button type="button" className="reaction-thumb" onClick={() => onStory(String(r.story_id))} title="Shu istoriya bo'yicha saralash">
+              {r.story_media_type === 'video'
+                ? <video src={storyUrl(r.story_file)} muted preload="metadata" />
+                : <img src={storyUrl(r.story_file)} alt="" loading="lazy" />}
+            </button>
+            <div className="reaction-body">
+              <div className="reaction-who">
+                <strong>{r.author_name}</strong>
+                {r.username && <a href={`https://t.me/${r.username}`} target="_blank" rel="noreferrer" className="small">@{r.username}</a>}
+                {r.client_id
+                  ? <Link to={`/clients/${r.client_id}`} className="small">Mijoz: {r.client_name}{r.client_phone ? ` · ${r.client_phone}` : ''}</Link>
+                  : <span className="muted small">ro'yxatdan o'tmagan</span>}
+              </div>
+              {isComments ? <p className="reaction-text">{r.text}</p> : <p className="reaction-text muted small"><HeartIcon /> like bosdi</p>}
+              <span className="muted small">{dateTime(r.created_at)} · istoriya #{r.story_id}</span>
+            </div>
+            {isComments && (
+              <button className="btn btn-danger-ghost btn-sm" disabled={busy === r.id} onClick={() => remove(r)}>O'chirish</button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function HeartIcon() {
+  return (
+    <svg className="react-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </svg>
+  )
+}
+
+function CommentIcon() {
+  return (
+    <svg className="react-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+      <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
   )
 }

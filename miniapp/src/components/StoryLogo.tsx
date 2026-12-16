@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import { useApi } from '../lib/api'
+import { useEffect, useState } from 'react'
 import { cn } from '../lib/cn'
-import { firstUnseen, seenIds, type PublicStory } from '../lib/stories'
+import { fetchStories, firstUnseen, seenIds, type StoryWithLike } from '../lib/stories'
 import { haptic } from '../lib/telegram'
 import { StoryViewer } from './StoryViewer'
 
@@ -10,10 +9,13 @@ import { StoryViewer } from './StoryViewer'
  * ko'rilmagani bor — rangli (qum → yashil), hammasi ko'rilgan — kulrang. Bosilsa istoriyalar ochiladi.
  */
 export function StoryLogo() {
-  const { data } = useApi<PublicStory[]>('/public/stories')
+  const [stories, setStories] = useState<StoryWithLike[]>([])
   const [open, setOpen] = useState<number | null>(null)
   const [, rerender] = useState(0)
-  const stories = data ?? []
+
+  useEffect(() => {
+    fetchStories().then(setStories, () => {})
+  }, [])
 
   const logo = <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-full w-full rounded-full object-cover" />
   if (stories.length === 0) return <div className="h-11 w-11 shrink-0">{logo}</div>
@@ -49,6 +51,7 @@ export function StoryLogo() {
         <StoryViewer
           stories={stories}
           start={open}
+          onLiked={(id, liked) => setStories((list) => list.map((s) => (s.id === id ? { ...s, liked } : s)))}
           onClose={() => {
             setOpen(null)
             rerender((n) => n + 1) // halqa rangi yangilansin (ko'rildi)

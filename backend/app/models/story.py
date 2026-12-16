@@ -1,6 +1,8 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import (
+    BigInteger, Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base, CreatedAt
@@ -26,4 +28,34 @@ class Story(Base):
     # Bo'sh — muddatsiz (o'chirilguncha turadi)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[CreatedAt]
+
+
+class StoryLike(Base):
+    """Mijozning istoriyaga bosgan like'i. Bir kishi bir istoriyaga bitta like."""
+
+    __tablename__ = "story_likes"
+    __table_args__ = (UniqueConstraint("story_id", "telegram_id", name="uq_story_likes_story_user"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    story_id: Mapped[int] = mapped_column(ForeignKey("stories.id", ondelete="CASCADE"), index=True)
+    # Telegram initData'dan (backendda imzosi tekshirilgan). Mijoz ro'yxatdan o'tmagan bo'lishi ham mumkin.
+    telegram_id: Mapped[int] = mapped_column(BigInteger)
+    author_name: Mapped[str] = mapped_column(String(128), default="")
+    username: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[CreatedAt]
+
+
+class StoryComment(Base):
+    """Istoriyaga yozilgan izoh. Faqat panelda ko'rinadi (boshqa mijozlarga emas)."""
+
+    __tablename__ = "story_comments"
+    __table_args__ = (Index("ix_story_comments_telegram_created", "telegram_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    story_id: Mapped[int] = mapped_column(ForeignKey("stories.id", ondelete="CASCADE"), index=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger)
+    author_name: Mapped[str] = mapped_column(String(128), default="")
+    username: Mapped[str | None] = mapped_column(String(64))
+    text: Mapped[str] = mapped_column(Text)
     created_at: Mapped[CreatedAt]

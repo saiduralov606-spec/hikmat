@@ -1,10 +1,10 @@
-import { ArrowRight, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowRight, Heart, Send, Volume2, VolumeX, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '../lib/cn'
-import { ago, markSeen, storyFileUrl, type PublicStory } from '../lib/stories'
-import { haptic, setVerticalSwipes } from '../lib/telegram'
+import { ago, canReact, markSeen, sendComment, setLike, storyFileUrl, type StoryWithLike } from '../lib/stories'
+import { haptic, notify, setVerticalSwipes } from '../lib/telegram'
 
 /**
  * Istoriyalarni to'liq ekranda ko'rsatish (Instagram'dagidek):
@@ -15,7 +15,12 @@ import { haptic, setVerticalSwipes } from '../lib/telegram'
 const IMAGE_MS = 6000
 const HOLD_MS = 220
 
-export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[]; start: number; onClose: () => void }) {
+export function StoryViewer({ stories, start, onClose, onLiked }: {
+  stories: StoryWithLike[]
+  start: number
+  onClose: () => void
+  onLiked: (id: number, liked: boolean) => void
+}) {
   const navigate = useNavigate()
   const [index, setIndex] = useState(start)
   const [progress, setProgress] = useState(0)
@@ -27,6 +32,13 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
   const elapsed = useRef(0)
   const press = useRef<{ t: number; x: number; y: number; held: boolean } | null>(null)
   const story = stories[index]
+  const reactable = canReact()
+  const [text, setText] = useState('')
+  const [typing, setTyping] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+  const [pop, setPop] = useState(false)
+  const holdPause = paused || typing || sending
 
   const next = useCallback(() => {
     if (index >= stories.length - 1) onClose()
@@ -71,7 +83,7 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
 
   // Rasm taymeri
   useEffect(() => {
-    if (story.media_type !== 'image' || !ready || paused) return
+    if (story.media_type !== 'image' || !ready || holdPause) return
     let last = performance.now()
     let raf = 0
     const tick = (t: number) => {
@@ -84,14 +96,14 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [story.media_type, ready, paused, next])
+  }, [story.media_type, ready, holdPause, next])
 
   // Video: pauza va ovoz
   useEffect(() => {
     const v = video.current
     if (!v || story.media_type !== 'video') return
     v.muted = muted
-    if (paused || !ready) v.pause()
+    if (holdPause || !ready) v.pause()
     else
       v.play().catch(() => {
         // Ovozli avtoijro taqiqlangan bo'lsa — ovozsiz davom etamiz
@@ -99,7 +111,7 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
         setMuted(true)
         void v.play().catch(() => {})
       })
-  }, [paused, ready, muted, story.media_type, story.id])
+  }, [holdPause, ready, muted, story.media_type, story.id])
 
   function onPointerDown(e: React.PointerEvent) {
     press.current = { t: Date.now(), x: e.clientX, y: e.clientY, held: false }
@@ -128,6 +140,48 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
     haptic('light')
     if (e.clientX < window.innerWidth / 3) prev()
     else next()
+  }
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), 2200)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
+  async function toggleLike() {
+    const next = !story.liked
+    haptic(next ? 'medium' : 'light')
+    if (next) {
+      setPop(true)
+      window.setTimeout(() => setPop(false), 450)
+    }
+    onLiked(story.id, next) // darhol ko'rinadi; xato bo'lsa qaytariladi
+    try {
+      await setLike(story.id, next)
+    } catch {
+      onLiked(story.id, !next)
+      setToast("Like saqlanmadi. Qayta urinib ko'ring")
+    }
+  }
+
+  async function submitComment(e: React.FormEvent) {
+    e.preventDefault()
+    const t = text.trim()
+    if (!t || sending) return
+    setSending(true)
+    try {
+      await sendComment(story.id, t)
+      setText('')
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      setTyping(false)
+      notify('success')
+      setToast('Izohingiz yuborildi ✓')
+    } catch (err) {
+      notify('error')
+      setToast(err instanceof Error ? err.message : 'Yuborilmadi')
+    } finally {
+      setSending(false)
+    }
   }
 
   function openPackage() {
@@ -233,9 +287,9 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
           </button>
         </div>
 
-        {/* Past: matn va tugma */}
-        {(story.caption || story.package_id != null) && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/75 via-black/40 to-transparent px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-16">
+        {/* Past: matn, paket tugmasi, izoh va like */}
+        {(story.caption || story.package_id != null || reactable) && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-16">
             {story.caption && <p className="m-0 whitespace-pre-line text-[15px] font-semibold leading-snug text-white">{story.caption}</p>}
             {story.package_id != null && (
               <button
@@ -247,6 +301,51 @@ export function StoryViewer({ stories, start, onClose }: { stories: PublicStory[
                 <ArrowRight size={18} strokeWidth={2.4} aria-hidden />
               </button>
             )}
+            {reactable && (
+              <form onSubmit={submitComment} className="pointer-events-auto flex items-center gap-2">
+                <input
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onFocus={() => setTyping(true)}
+                  onBlur={() => !text.trim() && setTyping(false)}
+                  maxLength={500}
+                  enterKeyHint="send"
+                  placeholder="Izoh yozing…"
+                  aria-label="Izoh yozing"
+                  className="h-12 min-w-0 flex-1 rounded-full border border-white/50 bg-black/25 px-4 text-[15px] text-white outline-none backdrop-blur-sm placeholder:text-white/70 focus:border-white"
+                />
+                {text.trim() ? (
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    aria-label="Yuborish"
+                    className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand text-sand-on disabled:opacity-60"
+                  >
+                    <Send size={20} strokeWidth={2.2} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={toggleLike}
+                    aria-label={story.liked ? 'Like\'ni olib tashlash' : 'Like bosish'}
+                    aria-pressed={!!story.liked}
+                    className="inline-flex h-12 w-12 shrink-0 items-center justify-center text-white"
+                  >
+                    <Heart
+                      size={30}
+                      strokeWidth={2}
+                      className={cn('transition-transform duration-200', story.liked && 'fill-like text-like', pop && 'scale-125')}
+                    />
+                  </button>
+                )}
+              </form>
+            )}
+          </div>
+        )}
+
+        {toast && (
+          <div role="status" className="pointer-events-none absolute inset-x-0 top-1/2 flex justify-center">
+            <span className="rounded-full bg-black/75 px-4 py-2.5 text-sm font-bold text-white">{toast}</span>
           </div>
         )}
       </div>

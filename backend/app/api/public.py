@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -9,10 +9,12 @@ from sqlalchemy.orm import selectinload
 from app.config import get_settings
 from app.core import fmt
 from app.core.permissions import SessionDep
+from app.core.telegram_auth import InitDataError, TelegramUser, validate_init_data
 from app.models import Group, Package
 from app.models.enums import GroupStatus
 from app.schemas.common import (
-    BookingRulesOut, ContactsOut, PublicGroupOut, PublicPackageOut, PublicStoryOut,
+    BookingRulesOut, ContactsOut, PublicGroupOut, PublicPackageOut, PublicStoryOut, StoryCommentIn,
+    StoryLikeIn,
 )
 from app.services import package_photos, story_service
 from app.services.settings_service import get_booking_settings
@@ -115,10 +117,46 @@ async def package_photo(name: str):
     )
 
 
+def _viewer(init_data: str) -> TelegramUser:
+    """Like/izoh egasi: Telegram initData imzosi bot tokeni bilan tekshiriladi (frontenddagi id'ga ishonilmaydi)."""
+    s = get_settings()
+    try:
+        return validate_init_data(init_data, s.bot_token, s.telegram_auth_max_age_seconds)
+    except InitDataError:
+        raise HTTPException(401, "Telegram orqali oching") from None
+
+
 @router.get("/stories", response_model=list[PublicStoryOut])
-async def stories(session: SessionDep):
+async def stories(session: SessionDep, x_telegram_init_data: str = Header(default="")):
     """Mini App logotipidagi istoriyalar (faol va muddati o'tmaganlar)."""
-    return await story_service.list_active(session, datetime.now(UTC))
+    items = await story_service.list_active(session, datetime.now(UTC))
+    out = [PublicStoryOut.model_validate(s) for s in items]
+    if x_telegram_init_data:
+        try:
+            viewer = _viewer(x_telegram_init_data)
+        except HTTPException:
+            return out  # ro'yxat baribir ochiq; faqat "like bosganmisiz" belgisi yo'q
+        liked = await story_service.liked_story_ids(session, viewer.id, [s.id for s in items])
+        out = [s.model_copy(update={"liked": s.id in liked}) for s in out]
+    return out
+
+
+@router.put("/stories/{story_id}/like")
+async def like_story(story_id: int, data: StoryLikeIn, session: SessionDep,
+                     x_telegram_init_data: str = Header(default="")):
+    viewer = _viewer(x_telegram_init_data)
+    liked = await story_service.set_like(session, story_id, viewer, data.liked, datetime.now(UTC))
+    await session.commit()
+    return {"liked": liked}
+
+
+@router.post("/stories/{story_id}/comments", status_code=201)
+async def comment_story(story_id: int, data: StoryCommentIn, session: SessionDep,
+                        x_telegram_init_data: str = Header(default="")):
+    viewer = _viewer(x_telegram_init_data)
+    comment = await story_service.add_comment(session, story_id, viewer, data.text, datetime.now(UTC))
+    await session.commit()
+    return {"id": comment.id}
 
 
 @router.get("/stories/files/{name}", include_in_schema=False)

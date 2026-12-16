@@ -173,3 +173,92 @@ async def test_only_director_and_manager(http, session):
         r = await http.post("/stories", headers=staff_headers(u), files={"file": ("a.jpg", _jpeg(10, 10), "image/jpeg")})
         assert r.status_code == 403
         assert (await http.get("/stories", headers=staff_headers(u))).status_code == 403
+
+
+# ---------- Like va izohlar ----------
+from tests.conftest import TEST_BOT_TOKEN  # noqa: E402
+from tests.factories import make_client, make_init_data  # noqa: E402
+
+
+def _tg(user_id: int) -> dict:
+    return {"X-Telegram-Init-Data": make_init_data(TEST_BOT_TOKEN, user_id)}
+
+
+async def _story(http, h) -> int:
+    r = await http.post("/stories", headers=h, files={"file": ("a.jpg", _jpeg(10, 10), "image/jpeg")})
+    return r.json()["id"]
+
+
+async def test_like_toggle_is_idempotent_and_shown_to_viewer(http, session):
+    h = await _manager(session)
+    sid = await _story(http, h)
+
+    for _ in range(2):  # ikki marta bosilsa ham bitta like
+        r = await http.put(f"/public/stories/{sid}/like", headers=_tg(111), json={"liked": True})
+        assert r.status_code == 200 and r.json() == {"liked": True}
+    await http.put(f"/public/stories/{sid}/like", headers=_tg(222), json={"liked": True})
+
+    mine = (await http.get("/public/stories", headers=_tg(111))).json()
+    assert mine[0]["liked"] is True
+    anon = (await http.get("/public/stories")).json()
+    assert anon[0]["liked"] is False
+
+    listed = (await http.get("/stories", headers=h)).json()
+    assert listed[0]["likes_count"] == 2
+
+    await http.put(f"/public/stories/{sid}/like", headers=_tg(111), json={"liked": False})
+    assert (await http.get("/public/stories", headers=_tg(111))).json()[0]["liked"] is False
+    likes = (await http.get(f"/stories/likes?story_id={sid}", headers=h)).json()
+    assert [x["telegram_id"] for x in likes] == [222]
+
+
+async def test_comment_goes_to_panel_with_client_info(http, session):
+    h = await _manager(session)
+    client = await make_client(session, telegram_id=555)
+    await session.commit()
+    sid = await _story(http, h)
+
+    r = await http.post(f"/public/stories/{sid}/comments", headers=_tg(555), json={"text": "  Narxi qancha?  "})
+    assert r.status_code == 201, r.text
+    await http.post(f"/public/stories/{sid}/comments", headers=_tg(777), json={"text": "Zo'r!"})
+
+    comments = (await http.get("/stories/comments", headers=h)).json()
+    assert [c["text"] for c in comments] == ["Zo'r!", "Narxi qancha?"]
+    known = comments[1]
+    assert known["client_id"] == client.id and known["client_phone"] == client.phone
+    assert known["author_name"] == "Karim" and known["story_file"].endswith(".jpg")
+    assert comments[0]["client_id"] is None  # ro'yxatdan o'tmagan ham yoza oladi
+
+    assert (await http.get("/stories", headers=h)).json()[0]["comments_count"] == 2
+    # Izohlar boshqa mijozlarga ko'rinmaydi
+    assert "text" not in (await http.get("/public/stories")).json()[0]
+
+    assert (await http.delete(f"/stories/comments/{known['id']}", headers=h)).status_code == 204
+    assert len((await http.get("/stories/comments", headers=h)).json()) == 1
+
+
+async def test_reactions_require_valid_telegram_and_visible_story(http, session):
+    h = await _manager(session)
+    sid = await _story(http, h)
+    bad = {"X-Telegram-Init-Data": make_init_data("999:WRONG", 111)}
+    assert (await http.put(f"/public/stories/{sid}/like", headers=bad, json={"liked": True})).status_code == 401
+    assert (await http.post(f"/public/stories/{sid}/comments", json={"text": "salom"})).status_code == 401
+    assert (await http.post(f"/public/stories/{sid}/comments", headers=_tg(1), json={"text": " "})).status_code == 400
+    # Yashirilgan istoriyaga like/izoh yo'q
+    await http.patch(f"/stories/{sid}", headers=h, json={"is_active": False})
+    assert (await http.put(f"/public/stories/{sid}/like", headers=_tg(1), json={"liked": True})).status_code == 404
+
+
+async def test_comment_rate_limit(http, session):
+    h = await _manager(session)
+    sid = await _story(http, h)
+    codes = [(await http.post(f"/public/stories/{sid}/comments", headers=_tg(42), json={"text": f"izoh {i}"})).status_code
+             for i in range(11)]
+    assert codes[:10] == [201] * 10 and codes[10] == 429
+
+
+async def test_reaction_lists_only_for_managers(http, session):
+    cashier = await make_user(session, UserRole.cashier)
+    await session.commit()
+    for path in ("/stories/comments", "/stories/likes"):
+        assert (await http.get(path, headers=staff_headers(cashier))).status_code == 403

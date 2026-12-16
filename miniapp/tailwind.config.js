@@ -18,6 +18,7 @@ export default {
         danger: { bg: '#FBE4DF', DEFAULT: '#8A2A17' },
         info: { bg: '#E3EDF7', DEFAULT: '#1F4E79' },
         neutral: { bg: '#F1ECE2' },
+        like: '#FF3B5C', // istoriyadagi ❤ (qora fon ustida yorqin bo'lishi kerak)
       },
       fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'] },
       borderRadius: { chip: '8px', input: '12px', btn: '14px', card: '16px', 'card-lg': '20px' },

@@ -1,3 +1,6 @@
+import { api } from './api'
+import { initData } from './telegram'
+
 /** Mini App istoriyalari (paneldan qo'yiladi): logotip ustidagi halqa va ko'rish oynasi. */
 
 export type PublicStory = {
@@ -51,4 +54,30 @@ export function ago(iso: string, now = Date.now()): string {
   const h = Math.floor(min / 60)
   if (h < 24) return `${h} soat oldin`
   return `${Math.floor(h / 24)} kun oldin`
+}
+
+/* ---------- Like va izoh (Telegram initData bilan; backend imzoni tekshiradi) ---------- */
+
+export type StoryWithLike = PublicStory & { liked?: boolean }
+
+function tgHeaders(): Record<string, string> {
+  const d = initData()
+  return d ? { 'X-Telegram-Init-Data': d } : {}
+}
+
+/** Telegram ichida ochilganmi (like/izoh faqat shunda ishlaydi). */
+export function canReact(): boolean {
+  return !!initData()
+}
+
+export function fetchStories(): Promise<StoryWithLike[]> {
+  return api<StoryWithLike[]>('/public/stories', { headers: tgHeaders() })
+}
+
+export function setLike(id: number, liked: boolean): Promise<{ liked: boolean }> {
+  return api(`/public/stories/${id}/like`, { method: 'PUT', body: JSON.stringify({ liked }), headers: tgHeaders() })
+}
+
+export function sendComment(id: number, text: string): Promise<{ id: number }> {
+  return api(`/public/stories/${id}/comments`, { method: 'POST', body: JSON.stringify({ text }), headers: tgHeaders() })
 }

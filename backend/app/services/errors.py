@@ -18,3 +18,7 @@ class Conflict(ServiceError):
 
 class Forbidden(ServiceError):
     status_code = 403
+
+
+class TooManyRequests(ServiceError):
+    status_code = 429

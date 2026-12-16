@@ -615,6 +615,8 @@ class StoryOut(ORM):
     is_active: bool
     expires_at: datetime | None
     created_at: datetime
+    likes_count: int = 0
+    comments_count: int = 0
 
 
 class StoryUpdate(BaseModel):
@@ -631,3 +633,28 @@ class PublicStoryOut(ORM):
     caption: str | None
     package_id: int | None
     created_at: datetime
+    # So'rovda haqiqiy Telegram initData bo'lsa — shu odam like bosganmi
+    liked: bool = False
+
+
+class StoryLikeIn(BaseModel):
+    liked: bool
+
+
+class StoryCommentIn(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+
+
+class StoryReactionOut(BaseModel):
+    id: int
+    story_id: int
+    story_file: str
+    story_media_type: str
+    telegram_id: int
+    author_name: str
+    username: str | None
+    text: str | None = None
+    created_at: datetime
+    client_id: int | None
+    client_name: str | None
+    client_phone: str | None

@@ -223,4 +223,21 @@ export type Story = {
   is_active: boolean
   expires_at: string | null
   created_at: string
+  likes_count: number
+  comments_count: number
+}
+
+export type StoryReaction = {
+  id: number
+  story_id: number
+  story_file: string
+  story_media_type: 'image' | 'video'
+  telegram_id: number
+  author_name: string
+  username: string | null
+  text: string | null
+  created_at: string
+  client_id: number | null
+  client_name: string | null
+  client_phone: string | null
 }

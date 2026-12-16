@@ -12,7 +12,7 @@ from app.models.notification import Broadcast, Notification
 from app.models.package import Package
 from app.models.passenger import Passenger
 from app.models.payment import Payment
-from app.models.story import Story
+from app.models.story import Story, StoryComment, StoryLike
 from app.models.user import User
 
 __all__ = [
@@ -31,5 +31,7 @@ __all__ = [
     "Passenger",
     "Payment",
     "Story",
+    "StoryComment",
+    "StoryLike",
     "User",
 ]

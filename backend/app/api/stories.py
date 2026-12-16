@@ -4,9 +4,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 
 from app.core.permissions import SessionDep, require_roles
-from app.models import Story, User
+from app.models import Story, StoryComment, StoryLike, User
 from app.models.enums import UserRole
-from app.schemas.common import StoryOut, StoryUpdate
+from app.schemas.common import StoryOut, StoryReactionOut, StoryUpdate
 from app.services import story_service
 from app.services.story_media import Edit
 
@@ -24,7 +24,29 @@ async def _story(session, story_id: int) -> Story:
 
 @router.get("", response_model=list[StoryOut])
 async def list_stories(session: SessionDep, _: Manager):
-    return await story_service.list_all(session)
+    stories = await story_service.list_all(session)
+    likes, comments = await story_service.counts(session)
+    return [
+        StoryOut.model_validate(s).model_copy(update={"likes_count": likes.get(s.id, 0), "comments_count": comments.get(s.id, 0)})
+        for s in stories
+    ]
+
+
+# Statik yo'llar /{story_id} dan oldin turadi
+@router.get("/comments", response_model=list[StoryReactionOut])
+async def list_comments(session: SessionDep, _: Manager, story_id: int | None = None):
+    return await story_service.list_reactions(session, StoryComment, story_id)
+
+
+@router.get("/likes", response_model=list[StoryReactionOut])
+async def list_likes(session: SessionDep, _: Manager, story_id: int | None = None):
+    return await story_service.list_reactions(session, StoryLike, story_id)
+
+
+@router.delete("/comments/{comment_id}", status_code=204)
+async def delete_comment(comment_id: int, session: SessionDep, user: Manager):
+    await story_service.delete_comment(session, comment_id, user=user)
+    await session.commit()
 
 
 @router.post("", response_model=StoryOut, status_code=201)
