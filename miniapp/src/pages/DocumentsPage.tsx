@@ -1,7 +1,7 @@
 import { FileText, Upload } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { BackAction } from '../components/BackAction'
+import { ScreenHeader } from '../components/ScreenHeader'
 import { Button } from '../components/Button'
 import { Card, CardTitle } from '../components/Card'
 import { Chip, DocumentStatusChip } from '../components/Chip'
@@ -40,10 +40,7 @@ export function DocumentsPage() {
   const session = useSession()
   return (
     <div className="mx-auto max-w-[480px]">
-      <header className="flex min-h-[68px] items-center gap-3 px-4 pb-2.5 pt-[14px]">
-        <BackAction fallback={`/trip?b=${id}`} />
-        <h1 className="m-0 text-xl font-extrabold">Hujjatlar</h1>
-      </header>
+      <ScreenHeader title="Hujjatlar" fallback={`/trip?b=${id}`} />
       <main className="flex flex-col gap-[14px] px-screen pb-6 pt-1.5">
         {session.state.kind === 'ready' ? (
           <DocumentsView bookingId={Number(id)} />

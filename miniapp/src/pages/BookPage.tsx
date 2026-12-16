@@ -1,7 +1,7 @@
 import { CalendarDays, Loader2, Phone, Send } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { BackAction } from '../components/BackAction'
+import { ScreenHeader } from '../components/ScreenHeader'
 import { Card } from '../components/Card'
 import { Field, Input, RadioCard, Stepper, Textarea } from '../components/Form'
 import { MainAction } from '../components/MainAction'
@@ -49,10 +49,7 @@ export function BookPage() {
 
   return (
     <div className="mx-auto max-w-[480px]">
-      <header className="flex min-h-[68px] items-center gap-3 px-4 pb-2.5 pt-[14px]">
-        <BackAction fallback={Number.isFinite(pkgId) ? `/packages/${pkgId}` : '/'} />
-        <h1 className="m-0 text-xl font-extrabold">Bron qilish</h1>
-      </header>
+      <ScreenHeader title="Bron qilish" fallback={Number.isFinite(pkgId) ? `/packages/${pkgId}` : '/'} />
       <main className="flex flex-col gap-4 px-screen pb-5 pt-1.5">
         {pkg && group && <Summary pkg={pkg} group={group} />}
         {body}

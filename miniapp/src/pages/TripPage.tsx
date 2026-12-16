@@ -14,7 +14,7 @@ import { authApi, useSession } from '../lib/auth'
 import { cn } from '../lib/cn'
 import { dateTime, day, money } from '../lib/format'
 import { prepayment } from '../lib/packages'
-import { DOC_LABEL, daysUntil, docsCount, isFinished, pickBooking, rejectedDocs, tripSteps } from '../lib/trip'
+import { DOC_LABEL, daysUntil, docsCount, isFinished, pickBooking, rejectedDocs, splitFlight, tripSteps } from '../lib/trip'
 import type { BookingListItem, BookingRules, ClientPayment, Trip } from '../lib/types'
 
 /** Mening safarim — docs/design/screens/Safar.png */
@@ -130,7 +130,7 @@ function TripLoader() {
         <Header />
         <div className="flex flex-col gap-4 px-screen">
           <EmptyState title="Sizda hali bron yo'q">Paketni tanlab, bir necha daqiqada bron qilishingiz mumkin.</EmptyState>
-          <Link to="/" className={buttonClass('tonal', 'md', true)}>
+          <Link to="/" className={buttonClass('primary', 'md', true)}>
             Paketlarni ko'rish
           </Link>
         </div>
@@ -174,6 +174,7 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
   const rejected = rejectedDocs(t)
   const cancelled = t.status === 'cancelled'
   const prepayLeft = rules && t.status === 'new' ? Math.max(0, prepayment(rules, total, t.passengers_count) - paid) : null
+  const flight = splitFlight(t.flight_info)
   const nights = [t.nights_makkah > 0 && `Makka ${t.nights_makkah}`, t.nights_madinah > 0 && `Madina ${t.nights_madinah}`].filter(Boolean).join(' · ')
 
   return (
@@ -184,7 +185,7 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
             <span className="text-lg font-extrabold">{t.package_name}</span>
             <span className="text-[13px] text-primary-onDark">
               {day(t.departure_date)}
-              {t.flight_info ? ` · ${t.flight_info}` : ` – ${day(t.return_date)}`}
+              {flight.route ? ` · ${flight.route}` : ` – ${day(t.return_date)}`}
             </span>
           </div>
           {!cancelled && t.status !== 'completed' && (
@@ -203,6 +204,7 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
         <div className="flex flex-wrap gap-2">
           <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-xs font-semibold">{t.passengers_count} yo'lovchi</span>
           {nights && <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-xs font-semibold">{nights}</span>}
+          {flight.extra && <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-xs font-semibold">{flight.extra}</span>}
         </div>
       </Card>
 

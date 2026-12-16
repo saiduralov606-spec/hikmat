@@ -16,6 +16,18 @@ export function isFinished(status: string): boolean {
   return FINISHED.has(status)
 }
 
+/**
+ * Reys matnini ikkiga ajratadi (Safar.png: "Toshkent → Jidda"):
+ * "Toshkent – Jidda, Uzbekistan Airways" -> { route: "Toshkent → Jidda", extra: "Uzbekistan Airways" }.
+ */
+export function splitFlight(info: string | null): { route: string | null; extra: string | null } {
+  const text = info?.trim()
+  if (!text) return { route: null, extra: null }
+  const [head, ...rest] = text.split(',')
+  const route = head.trim().replace(/\s+[–—-]+\s+|\s*(?:->|→)\s*/, ' → ')
+  return { route, extra: rest.join(',').trim() || null }
+}
+
 /** Toshkent bo'yicha bugundan ketish kunigacha qolgan kunlar. */
 export function daysUntil(iso: string): number {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date())

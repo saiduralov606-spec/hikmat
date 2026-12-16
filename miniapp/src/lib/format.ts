@@ -33,7 +33,7 @@ export function day(iso: string, short = false): string {
 }
 
 /**
- * Sana oralig'i. Ixcham (katalog kartasi): "15–28-yanvar", "27-dekabr – 10-yanvar".
+ * Sana oralig'i. Ixcham (katalog kartasi): "15–28-yanvar", "27-dek – 10-yan" (bir qatorga sig'sin).
  * To'liq (paket sahifasi): "15-yanvar – 28-yanvar".
  */
 export function dateRange(from: string, to: string, compact = false): string {
@@ -42,6 +42,7 @@ export function dateRange(from: string, to: string, compact = false): string {
   if (compact && y1 === y2 && m1 === m2) {
     return `${d1}–${day(to)}`
   }
+  if (compact) return `${day(from, true)} – ${day(to, true)}`
   return `${day(from)} – ${day(to)}`
 }
 
