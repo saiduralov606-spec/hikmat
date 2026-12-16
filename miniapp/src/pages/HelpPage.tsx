@@ -1,4 +1,6 @@
 import { ChevronDown, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { QuoteCard } from '../components/QuoteCard'
+import { MOTTO } from '../lib/quotes'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/Button'
@@ -45,6 +47,8 @@ export function HelpPage() {
           ))}
         </div>
       </section>
+
+      <QuoteCard text={MOTTO} />
 
       <Link to="/" className={buttonClass('tonal', 'md', true)}>
         Paketlarni ko'rish

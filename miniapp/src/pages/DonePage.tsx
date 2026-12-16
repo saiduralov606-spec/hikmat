@@ -10,6 +10,7 @@ import { authApi } from '../lib/auth'
 import { cn } from '../lib/cn'
 import { dateTime, money } from '../lib/format'
 import { ROOM_LABEL } from '../lib/packages'
+import { QUOTE_GUEST } from '../lib/quotes'
 import type { Booking } from '../lib/types'
 import type { DoneState } from './BookPage'
 
@@ -66,6 +67,11 @@ export function DonePage() {
           <Check size={32} strokeWidth={2.6} aria-hidden />
         </span>
         <h1 className="m-0 mt-1 text-2xl font-extrabold tracking-[-0.4px]">Bron qabul qilindi</h1>
+        <p className="m-0 max-w-[300px] text-[15px] font-bold italic leading-[1.4] text-primary-dark">
+          <span aria-hidden className="not-italic text-sand">“</span>
+          {QUOTE_GUEST}
+          <span aria-hidden className="not-italic text-sand">”</span>
+        </p>
         {booking.code && (
           <p className="m-0 text-sm text-ink-muted">
             Bron kodi: <span className="rounded-chip bg-surface px-2 py-1 text-[15px] font-extrabold text-ink">{booking.code}</span>

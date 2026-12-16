@@ -97,6 +97,30 @@
         color: #5c6352;
         animation: sp-up 0.5s 1.15s ease-out both;
       }
+      /* Brend jumlasi (src/lib/quotes.ts dagi MOTTO bilan bir xil) */
+      .sp-quote {
+        margin-top: 18px;
+        padding: 0 32px;
+        max-width: 320px;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        font-style: italic;
+        line-height: 1.4;
+        color: #2a3e12;
+        animation: sp-up 0.5s 1.2s ease-out both;
+      }
+      .sp-quote::before,
+      .sp-quote::after {
+        color: #c9965a;
+        font-style: normal;
+      }
+      .sp-quote::before {
+        content: '“';
+      }
+      .sp-quote::after {
+        content: '”';
+      }
       /* Yuklash uzoq cho'zilsa — ingichka chiziq */
       .sp-bar {
         position: relative;
@@ -222,6 +246,7 @@
       </div>
       <div class="sp-title">Hikmat Travel</div>
       <div class="sp-sub">Umra safarlari</div>
+      <div class="sp-quote">Siz duo qiling, Alloh yo'lini ochsin.</div>
       <div class="sp-bar" aria-hidden="true"></div>
     </div>
     <script>

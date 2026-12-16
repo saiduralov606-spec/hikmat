@@ -3,7 +3,7 @@
  * Ilova tayyor bo'lgach yashiriladi, lekin animatsiya oxirigacha ko'rinib ulgurishi uchun
  * kamida MIN_SHOW_MS turadi. Shu sessiyada ikkinchi marta (sahifa yangilansa) kutilmaydi.
  */
-const MIN_SHOW_MS = 1700
+const MIN_SHOW_MS = 2500 // brend jumlasi (sp-quote) o'qib ulgurilsin
 const SEEN_KEY = 'ht_splash_seen'
 
 declare global {

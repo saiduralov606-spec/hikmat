@@ -6,11 +6,13 @@ import { Card } from '../components/Card'
 import { FeaturedCarousel } from '../components/FeaturedCarousel'
 import { Chip, FilterChip, type ChipTone } from '../components/Chip'
 import { Photo } from '../components/Photo'
+import { QuoteCard } from '../components/QuoteCard'
 import { StoryLogo } from '../components/StoryLogo'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
 import { useApi } from '../lib/api'
 import { dateRange, isRamadan, monthName, money } from '../lib/format'
 import { bookable, nearestGroup, nightsText, packagePrice, pickFeatured } from '../lib/packages'
+import { quoteOfDay } from '../lib/quotes'
 import { haptic } from '../lib/telegram'
 import type { PublicGroup, PublicPackage } from '../lib/types'
 
@@ -108,6 +110,7 @@ export function CatalogPage() {
         ) : (
           items.map(({ p, groups }, i) => <PackageCard key={p.id} pkg={p} groups={groups} index={i} filtered={filter !== ALL} />)
         )}
+        {data && <QuoteCard text={quoteOfDay()} className="mt-1" />}
       </main>
     </div>
   )

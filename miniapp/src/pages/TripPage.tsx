@@ -7,7 +7,9 @@ import { Card, CardTitle } from '../components/Card'
 import { FilterChip } from '../components/Chip'
 import { MainAction } from '../components/MainAction'
 import { ProgressBar } from '../components/ProgressBar'
+import { QuoteCard } from '../components/QuoteCard'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
+import { QUOTE_LONGING } from '../lib/quotes'
 import { Timeline } from '../components/Timeline'
 import { ApiError, useApi } from '../lib/api'
 import { authApi, useSession } from '../lib/auth'
@@ -129,6 +131,7 @@ function TripLoader() {
       <>
         <Header />
         <div className="flex flex-col gap-4 px-screen">
+          <QuoteCard text={QUOTE_LONGING} />
           <EmptyState title="Sizda hali bron yo'q">Paketni tanlab, bir necha daqiqada bron qilishingiz mumkin.</EmptyState>
           <Link to="/" className={buttonClass('primary', 'md', true)}>
             Paketlarni ko'rish
