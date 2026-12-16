@@ -59,11 +59,11 @@ export function CatalogPage() {
 
   return (
     <div className="mx-auto max-w-[480px]">
-      <header className="flex items-center gap-3 px-screen pb-3 pt-[18px]">
+      <header className="flex items-center gap-3.5 px-screen pb-3 pt-[18px]">
         <StoryLogo />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[17px] font-extrabold tracking-[-0.2px]">Hikmat Travel</span>
-          <span className="text-[13px] text-ink-muted">Umra ziyoratlari</span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[23px] font-extrabold leading-tight tracking-[-0.4px]">Hikmat Travel</span>
+          <span className="text-[14px] font-semibold text-sand-dark">Umra ziyoratlari</span>
         </div>
         <Link
           to="/help"

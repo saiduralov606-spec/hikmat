@@ -18,7 +18,7 @@ export function StoryLogo() {
   }, [])
 
   const logo = <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-full w-full rounded-full object-cover" />
-  if (stories.length === 0) return <div className="h-11 w-11 shrink-0">{logo}</div>
+  if (stories.length === 0) return <div className="h-[60px] w-[60px] shrink-0 rounded-full shadow-card">{logo}</div>
 
   const seen = seenIds()
   const unseen = stories.some((s) => !seen.has(s.id))
@@ -32,7 +32,7 @@ export function StoryLogo() {
           haptic('light')
           setOpen(firstUnseen(stories))
         }}
-        className="relative h-[52px] w-[52px] shrink-0 rounded-full p-[3px] transition-transform active:scale-95"
+        className="relative h-[66px] w-[66px] shrink-0 rounded-full p-[3px] transition-transform active:scale-95"
       >
         {/* Halqa alohida qatlamda aylanadi — logotipning o'zi qimirlamaydi */}
         <span
