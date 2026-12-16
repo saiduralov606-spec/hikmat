@@ -45,6 +45,11 @@ class Backend:
             "referral_code": referral_code,
         })
 
+    async def bot_seen(self, *, telegram_id: int, first_name: str, username: str | None) -> dict:
+        return await self._request("POST", "/internal/bot-seen", json={
+            "telegram_id": telegram_id, "first_name": first_name[:256], "username": username,
+        })
+
     async def link_staff(self, *, telegram_id: int, code: str) -> dict:
         return await self._request("POST", "/internal/staff-telegram", json={
             "telegram_id": telegram_id, "code": code,

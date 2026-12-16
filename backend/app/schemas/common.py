@@ -81,6 +81,14 @@ class StaffTelegramLinkOut(BaseModel):
     expires_in: int
 
 
+class BotSeenIn(BaseModel):
+    """Bot -> backend: shu Telegram akkaunt botga yozdi yoki tugma bosdi."""
+
+    telegram_id: int
+    first_name: str = Field(default="", max_length=256)
+    username: str | None = Field(default=None, max_length=64)
+
+
 class StaffTelegramIn(BaseModel):
     """Bot -> backend: /start st_<kod> bosgan Telegram akkaunt."""
 

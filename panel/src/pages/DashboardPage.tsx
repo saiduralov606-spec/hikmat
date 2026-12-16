@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
 import { StatTile, StatusCritical } from '../components/ui'
 import type { Granularity, SeriesPoint } from '../components/RevenueChart'
-import { day, daysFrom, money, num, todayIso } from '../lib/format'
+import { dateTime, day, dayOf, daysFrom, money, num, todayIso } from '../lib/format'
 import { BOOKING_STATUS } from '../lib/labels'
 
 /*
@@ -83,6 +83,29 @@ type Overview = {
     balance: string
     currency: string
     overdue: boolean
+  }[]
+  audience: Audience
+}
+
+type Audience = {
+  total: number
+  new_today: number
+  new_period: number
+  active_now: number
+  active_now_minutes: number
+  active_today: number
+  active_week: number
+  registered: number
+  miniapp_total: number
+  miniapp_today: number
+  recent: {
+    telegram_id: number
+    name: string
+    username: string | null
+    first_seen_at: string
+    last_seen_at: string
+    registered: boolean
+    miniapp: boolean
   }[]
 }
 
@@ -243,6 +266,7 @@ export function DashboardPage() {
           )}
           <Hero data={data} />
           <Kpis data={data} />
+          <AudienceCard data={data} />
 
           <div className="card">
             <div className="card-head">
@@ -618,6 +642,112 @@ function DebtorsCard({ debtors, today }: { debtors: Overview['debtors']; today: 
                   </tr>
                 )
               })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** "hozir", "12 daqiqa oldin", "3 soat oldin", keyin sana va vaqt */
+function ago(ts: string, now: string): string {
+  const min = Math.floor((new Date(now).getTime() - new Date(ts).getTime()) / 60_000)
+  if (min < 1) return 'hozir'
+  if (min < 60) return `${min} daqiqa oldin`
+  if (min < 24 * 60) return `${Math.floor(min / 60)} soat oldin`
+  return dateTime(ts)
+}
+
+function AudienceCard({ data }: { data: Overview }) {
+  const a = data.audience
+  const regPct = a.total ? Math.round((a.registered / a.total) * 100) : 0
+  return (
+    <div className="card">
+      <div className="card-head">
+        <div>
+          <h2 className="card-title">Foydalanuvchilar: bot va Mini App</h2>
+          <p className="muted small card-sub">Botga yozgan yoki Mini App&apos;ni ochgan odamlar (xodimlarsiz)</p>
+        </div>
+        <span className={`live ${a.active_now > 0 ? 'is-live' : ''}`} aria-live="polite">
+          Hozir faol: <strong>{num(a.active_now)}</strong>
+        </span>
+      </div>
+
+      <dl className="audience-stats">
+        <div>
+          <dt>Jami kirganlar</dt>
+          <dd>{num(a.total)}</dd>
+          <div className="tile-note">
+            bugun +{num(a.new_today)} · tanlangan davrda +{num(a.new_period)}
+          </div>
+        </div>
+        <div>
+          <dt>Hozir faol</dt>
+          <dd>{num(a.active_now)}</dd>
+          <div className="tile-note">oxirgi {a.active_now_minutes} daqiqada</div>
+        </div>
+        <div>
+          <dt>Bugun kirgan</dt>
+          <dd>{num(a.active_today)}</dd>
+          <div className="tile-note">oxirgi 7 kunda: {num(a.active_week)}</div>
+        </div>
+        <div>
+          <dt>Ro&apos;yxatdan o&apos;tgan</dt>
+          <dd>{num(a.registered)}</dd>
+          <div className="tile-note">telefon yuborgan · {regPct}%</div>
+        </div>
+        <div>
+          <dt>Mini App ochgan</dt>
+          <dd>{num(a.miniapp_total)}</dd>
+          <div className="tile-note">bugun: {num(a.miniapp_today)}</div>
+        </div>
+      </dl>
+
+      <h3 className="sub-title">Oxirgi kirganlar</h3>
+      {a.recent.length === 0 ? (
+        <p className="muted">Hali hech kim kirmagan. Botga /start bosilgach shu yerda ko&apos;rinadi.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="table table-audience">
+            <thead>
+              <tr>
+                <th>Foydalanuvchi</th>
+                <th>Holat</th>
+                <th>Oxirgi kirgan</th>
+                <th>Birinchi kirgan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {a.recent.map((u) => (
+                <tr key={u.telegram_id}>
+                  <td>
+                    <div>{u.name}</div>
+                    {u.username && (
+                      <a
+                        className="muted small"
+                        href={`https://t.me/${u.username}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        @{u.username}
+                      </a>
+                    )}
+                  </td>
+                  <td>
+                    <div className="badges">
+                      {u.registered ? (
+                        <span className="badge badge-good">Ro&apos;yxatdan o&apos;tgan</span>
+                      ) : (
+                        <span className="badge badge-muted">Telefon yubormagan</span>
+                      )}
+                      {u.miniapp && <span className="badge badge-accent">Mini App</span>}
+                    </div>
+                  </td>
+                  <td title={dateTime(u.last_seen_at)}>{ago(u.last_seen_at, data.generated_at)}</td>
+                  <td>{dayOf(u.first_seen_at)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

@@ -20,6 +20,7 @@ from app.core.security import (
 from app.core.telegram_auth import InitDataError, validate_init_data
 from app.models import Client, User
 from app.schemas.common import (
+    BotSeenIn,
     LoginIn,
     RefreshIn,
     StaffMeOut,
@@ -31,7 +32,7 @@ from app.schemas.common import (
     TelegramContactIn,
     TokenOut,
 )
-from app.services import staff_telegram_service
+from app.services import audience_service, staff_telegram_service
 from app.services.client_service import link_telegram_contact
 from app.services.staff_telegram_service import LinkResult
 
@@ -140,6 +141,13 @@ async def telegram_auth(data: TelegramAuthIn, session: SessionDep):
     except InitDataError as e:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, f"Ruxsat yo'q: {e}") from None
 
+    # Mini App ochildi — dashboarddagi "Foydalanuvchilar" uchun (ro'yxatdan o'tmagan bo'lsa ham)
+    await audience_service.touch(
+        session, telegram_id=tg.id, first_name=" ".join(filter(None, [tg.first_name, tg.last_name])),
+        username=tg.username, now=datetime.now(UTC), miniapp=True,
+    )
+    await session.commit()
+
     client = (
         await session.execute(select(Client).where(Client.telegram_id == tg.id))
     ).scalar_one_or_none()
@@ -169,6 +177,18 @@ async def telegram_status(telegram_id: int, session: SessionDep, x_internal_key:
         client.bot_blocked = False  # botga qaytib yozdi — xabar yuborish mumkin
         await session.commit()
     return {"linked": True, "full_name": client.full_name}
+
+
+@router.post("/internal/bot-seen", include_in_schema=False)
+async def bot_seen(data: BotSeenIn, session: SessionDep, x_internal_key: str = Header(default="")):
+    """Faqat bot chaqiradi: foydalanuvchi botga yozdi (dashboarddagi "Foydalanuvchilar")."""
+    _check_internal_key(x_internal_key)
+    await audience_service.touch(
+        session, telegram_id=data.telegram_id, first_name=data.first_name, username=data.username,
+        now=datetime.now(UTC),
+    )
+    await session.commit()
+    return {"ok": True}
 
 
 @router.post("/internal/staff-telegram", include_in_schema=False)

@@ -37,7 +37,7 @@ from app.models.enums import (
     PaymentKind,
     PaymentStatus,
 )
-from app.services import document_service
+from app.services import audience_service, document_service
 from app.services.errors import ServiceError
 from app.services.settings_service import get_usd_rate
 
@@ -327,6 +327,7 @@ class Overview(BaseModel):
     groups: list[GroupFill]
     agents: list[AgentRow]
     debtors: list[Debtor]
+    audience: audience_service.Audience
 
 
 # ---------- Hisoblash ----------
@@ -580,4 +581,5 @@ async def overview(session: AsyncSession, *, today: date, now: datetime, preset:
         hero=hero, kpis=kpis, series=_series(buckets, g, revenue, refunds, commissions),
         statuses=statuses, payment_split=split, groups=await _groups(session, today),
         agents=await _agents(session, period, usd), debtors=debtors,
+        audience=await audience_service.stats(session, today=today, now=now, start=period.start, end=period.end),
     ).model_copy(update={"rate_missing": usd.missing})

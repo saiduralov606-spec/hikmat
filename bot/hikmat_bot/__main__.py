@@ -11,10 +11,15 @@ from aiogram.types import BotCommand, MenuButtonDefault, MenuButtonWebApp, WebAp
 from hikmat_bot.backend import Backend
 from hikmat_bot.config import load_config
 from hikmat_bot.handlers import start
+from hikmat_bot.seen import SeenMiddleware
 
 
 def build_dispatcher() -> Dispatcher:
     dp = Dispatcher()
+    # Kim kirganini backendga yozadi (dashboard "Foydalanuvchilar"); UserContext'dan keyin ishlaydi
+    seen = SeenMiddleware()
+    dp.update.outer_middleware(seen)
+    dp["seen_middleware"] = seen
     dp.include_router(start.make_router())
     return dp
 
@@ -45,6 +50,7 @@ async def main() -> None:
     try:
         await dp.start_polling(bot, backend=backend, config=config)
     finally:
+        await dp["seen_middleware"].drain()
         await backend.close()
         await bot.session.close()
 

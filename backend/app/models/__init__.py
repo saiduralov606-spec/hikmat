@@ -3,6 +3,7 @@
 from app.models.agent import Agent
 from app.models.audit import AppSetting, AuditLog
 from app.models.booking import Booking
+from app.models.bot_user import BotUser
 from app.models.client import Client
 from app.models.commission import Commission
 from app.models.document import Document
@@ -18,6 +19,7 @@ __all__ = [
     "AppSetting",
     "AuditLog",
     "Booking",
+    "BotUser",
     "Broadcast",
     "Client",
     "Commission",

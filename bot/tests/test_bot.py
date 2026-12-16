@@ -41,6 +41,14 @@ class FakeBackend:
         self._packages = packages or []
         self.fail = fail
         self.links: list[dict] = []
+        self.seen: list[dict] = []
+        self.seen_fail = False
+
+    async def bot_seen(self, **kw):
+        if self.seen_fail:
+            raise BackendError("down")
+        self.seen.append(kw)
+        return {"ok": True}
 
     async def telegram_status(self, telegram_id):
         if self.fail:
@@ -87,6 +95,7 @@ class Harness:
         before = len(self.session.sent)
         await self.dp.feed_update(self.bot, Update(update_id=self._n, message=msg),
                                   backend=self.backend, config=self.config)
+        await self.dp["seen_middleware"].drain()
         return self.session.sent[before:]
 
 
@@ -168,3 +177,33 @@ async def test_staff_link_via_start_param():
 
     out = await Harness(FakeBackend(fail=True), _config()).send(text="/start st_1_x_good")
     assert out[0].text == texts.TECH_ERROR
+
+
+async def test_seen_is_reported_once_per_throttle_window():
+    backend = FakeBackend(linked="Karim aka")
+    h = Harness(backend, _config())
+    clock = [1000.0]
+    h.dp["seen_middleware"]._clock = lambda: clock[0]
+
+    await h.send(text="/start")
+    await h.send(text=texts.BTN_CONTACTS)
+    assert backend.seen == [{"telegram_id": 100, "first_name": "Karim", "username": None}]
+
+    await h.send(text="/start", user_id=200)
+    assert [x["telegram_id"] for x in backend.seen] == [100, 200]
+
+    clock[0] += 301  # 5 daqiqadan keyin yana yoziladi
+    await h.send(text="/start")
+    assert [x["telegram_id"] for x in backend.seen] == [100, 200, 100]
+
+
+async def test_seen_failure_does_not_break_bot_and_retries():
+    backend = FakeBackend(linked="Karim aka")
+    backend.seen_fail = True
+    h = Harness(backend, _config())
+    out = await h.send(text="/start")
+    assert out[0].text == "Assalomu alaykum, Karim aka! Nima qilamiz?"  # bot javob berdi
+
+    backend.seen_fail = False
+    await h.send(text=texts.BTN_CONTACTS)  # muvaffaqiyatsiz bo'lgani uchun darhol qayta urinadi
+    assert [x["telegram_id"] for x in backend.seen] == [100]
