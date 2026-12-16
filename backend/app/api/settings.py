@@ -18,7 +18,10 @@ from app.models.enums import UserRole
 from app.services.settings_service import (
     BookingSettings,
     ContactSettings,
+    PaymentInfo,
     get_booking_settings,
+    get_payment_info,
+    save_payment_info,
     get_contact_settings,
     save_contact_settings,
     get_usd_rate,
@@ -144,6 +147,39 @@ async def update_contacts(data: ContactSettingsIO, session: SessionDep, user: Di
           old=old, new=_contacts_out(cfg).model_dump())
     await session.commit()
     return _contacts_out(cfg)
+
+
+# ---------- To'lov rekvizitlari ----------
+class PaymentInfoIO(BaseModel):
+    card_number: str = Field(default="", max_length=40)
+    card_holder: str = Field(default="", max_length=120)
+    bank_details: str = Field(default="", max_length=1000)
+    note: str = Field(default="", max_length=300)
+
+
+@router.get("/settings/payment-info", response_model=PaymentInfoIO)
+async def read_payment_info(session: SessionDep, _: StaffDep):
+    info = await get_payment_info(session)
+    return PaymentInfoIO(**info.__dict__)
+
+
+@router.put("/settings/payment-info", response_model=PaymentInfoIO)
+async def update_payment_info(data: PaymentInfoIO, session: SessionDep, user: Director):
+    card = re.sub(r"\D", "", data.card_number)
+    if card and not 16 <= len(card) <= 19:
+        raise HTTPException(400, "Karta raqami 16 xonali bo'lishi kerak")
+    info = PaymentInfo(
+        card_number=" ".join(card[i:i + 4] for i in range(0, len(card), 4)),
+        card_holder=data.card_holder.strip(),
+        bank_details=data.bank_details.strip(),
+        note=data.note.strip(),
+    )
+    old = (await get_payment_info(session)).__dict__
+    await save_payment_info(session, info)
+    audit(session, action="settings.payment_info", entity="settings", entity_id=None, user_id=user.id,
+          old=old, new=info.__dict__)
+    await session.commit()
+    return PaymentInfoIO(**info.__dict__)
 
 
 # ---------- Xodimlar ----------

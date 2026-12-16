@@ -14,11 +14,11 @@ export function Field({ label, hint, children }: FieldProps) {
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-bold text-ink-2">
+      <label htmlFor={id} className="text-[14px] font-bold text-ink-2">
         {label}
       </label>
       {children(id)}
-      {hint && <span className="text-xs text-ink-muted">{hint}</span>}
+      {hint && <span className="text-[13px] text-ink-muted">{hint}</span>}
     </div>
   )
 }
@@ -87,7 +87,7 @@ export function RadioCard({ checked, disabled, onPick, title, sub, aside }: Radi
     >
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn('text-[15px] font-bold', disabled ? 'text-ink-muted' : 'text-ink')}>{title}</span>
-        {sub && <span className="text-[13px] text-ink-muted">{sub}</span>}
+        {sub && <span className="text-[14px] text-ink-muted">{sub}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-3">
         {aside}

@@ -50,6 +50,10 @@ NO_PACKAGES = "Hozircha sotuvda paket yo'q. Tez orada yangi guruhlar e'lon qilin
 FALLBACK = "Savolingiz uchun rahmat! Menyudan tanlang yoki ofisimizga qo'ng'iroq qiling."
 
 
+SHARED_PACKAGE_INTRO = "🤝 Sizga shu Umra paketini ulashishdi:"
+SHARED_PACKAGE_GONE = "Ulashilgan paket hozir mavjud emas. Boshqa paketlarni ilovada ko'ring."
+
+
 def day(d: date | str) -> str:
     if isinstance(d, str):
         d = date.fromisoformat(d)

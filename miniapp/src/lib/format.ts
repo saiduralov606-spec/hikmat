@@ -14,6 +14,22 @@ export function money(amount: number | string, currency: string): string {
   return currency === 'USD' ? (v < 0 ? `−$${s.slice(1)}` : `$${s}`) : `${s} so'm`
 }
 
+/**
+ * Dollar narxining so'mdagi taxminiy qiymati: "≈ 15,8 mln so'm". Kurs yo'q bo'lsa yoki narx
+ * allaqachon so'mda bo'lsa — null (hech narsa ko'rsatilmaydi).
+ */
+export function approxUzs(amount: number | string | null | undefined, currency: string, rate: string | null | undefined): string | null {
+  const r = Number(rate)
+  const v = Number(amount)
+  if (currency !== 'USD' || !rate || !Number.isFinite(r) || r <= 0 || !Number.isFinite(v) || v <= 0) return null
+  const uzs = v * r
+  if (uzs >= 1_000_000) {
+    const mln = (Math.round(uzs / 100_000) / 10).toFixed(1).replace(/\.0$/, '').replace('.', ',')
+    return `≈ ${mln} mln so'm`
+  }
+  return `≈ ${group(String(Math.round(uzs / 1000) * 1000))} so'm`
+}
+
 function parts(iso: string): [number, number, number] {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
   return [y, m, d]

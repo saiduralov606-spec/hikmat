@@ -137,7 +137,9 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
   function onPointerMove(e: React.PointerEvent) {
     if (!press.current || press.current.dismiss) return
     const dy = e.clientY - press.current.y
-    if (dy > 0) setDragY(dy)
+    const dx = e.clientX - press.current.x
+    // Yon tomonga surilayotganda (keyingi/oldingi istoriya) oyna pastga tushmaydi
+    if (dy > 0 && dy > Math.abs(dx)) setDragY(dy)
   }
 
   function onPointerUp(e: React.PointerEvent) {
@@ -146,9 +148,16 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
     setPaused(false)
     if (!p) return
     if (p.dismiss) return setDragY(0)
-    if (e.clientY - p.y > 90) return onClose() // pastga surildi
+    const dx = e.clientX - p.x
+    const dy = e.clientY - p.y
+    if (dy > 90 && dy > Math.abs(dx)) return onClose() // pastga surildi
     setDragY(0)
-    if (p.held || Math.abs(e.clientX - p.x) > 30) return
+    // Chapga surish — keyingi istoriya, o'ngga — oldingisi
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      haptic('light')
+      return dx < 0 ? next() : prev()
+    }
+    if (p.held || Math.abs(dx) > 30) return
     haptic('light')
     if (e.clientX < window.innerWidth / 3) prev()
     else next()
@@ -279,8 +288,8 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
           </div>
           <div className="mt-3 flex items-center gap-2.5">
             <img src="/logo.png" alt="" className="h-8 w-8 rounded-full object-cover ring-2 ring-white/70" />
-            <span className="text-sm font-extrabold text-white">Hikmat Travel</span>
-            <span className="text-xs text-white/70">{ago(story.created_at)}</span>
+            <span className="text-[15px] font-extrabold text-white">Hikmat Travel</span>
+            <span className="text-[13px] text-white/70">{ago(story.created_at)}</span>
           </div>
         </div>
         <div className="absolute right-2 top-[max(22px,calc(env(safe-area-inset-top)+12px))] flex items-center">
@@ -358,7 +367,7 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
 
         {toast && (
           <div role="status" className="pointer-events-none absolute inset-x-0 top-1/2 flex justify-center">
-            <span className="rounded-full bg-black/75 px-4 py-2.5 text-sm font-bold text-white">{toast}</span>
+            <span className="rounded-full bg-black/75 px-4 py-2.5 text-[15px] font-bold text-white">{toast}</span>
           </div>
         )}
       </div>

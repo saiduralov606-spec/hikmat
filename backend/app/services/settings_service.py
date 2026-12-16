@@ -108,3 +108,36 @@ async def save_contact_settings(session: AsyncSession, cfg: ContactSettings) -> 
         session.add(AppSetting(key=CONTACTS_KEY, value=value))
     else:
         row.value = value
+
+
+# ---------- To'lov rekvizitlari (Mini App: bron qilingach, "Mening safarim") ----------
+PAYMENT_KEY = "payment_info"
+
+
+@dataclass(frozen=True)
+class PaymentInfo:
+    """Mijoz oldindan to'lovni qayerga qiladi. Bo'sh bo'lsa Mini App'da ko'rsatilmaydi."""
+
+    card_number: str = ""
+    card_holder: str = ""
+    bank_details: str = ""  # bank rekvizitlari (yuridik shaxslar uchun), erkin matn
+    note: str = ""  # masalan: "To'lov chekini botga yuboring"
+
+    def is_empty(self) -> bool:
+        return not (self.card_number or self.bank_details)
+
+
+async def get_payment_info(session: AsyncSession) -> PaymentInfo:
+    row = await session.get(AppSetting, PAYMENT_KEY)
+    if row is None:
+        return PaymentInfo()
+    v = row.value
+    return PaymentInfo(**{k: str(v.get(k, "")) for k in ("card_number", "card_holder", "bank_details", "note")})
+
+
+async def save_payment_info(session: AsyncSession, info: PaymentInfo) -> None:
+    row = await session.get(AppSetting, PAYMENT_KEY)
+    if row is None:
+        session.add(AppSetting(key=PAYMENT_KEY, value=asdict(info)))
+    else:
+        row.value = asdict(info)

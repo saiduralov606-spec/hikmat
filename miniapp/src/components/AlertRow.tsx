@@ -17,8 +17,8 @@ export function AlertRow({ title, sub, action, tone = 'warn' }: Props) {
     >
       <CircleAlert size={22} strokeWidth={2} aria-hidden className={cn('shrink-0', danger ? 'text-danger' : 'text-warn')} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={cn('text-sm font-bold', danger ? 'text-danger' : 'text-warn-strong')}>{title}</span>
-        {sub && <span className={cn('text-xs', danger ? 'text-danger' : 'text-warn')}>{sub}</span>}
+        <span className={cn('text-[15px] font-bold', danger ? 'text-danger' : 'text-warn-strong')}>{title}</span>
+        {sub && <span className={cn('text-[13px]', danger ? 'text-danger' : 'text-warn')}>{sub}</span>}
       </div>
       {action}
     </section>

@@ -41,6 +41,16 @@ export type BookingRules = {
   prepayment_mode: 'percent' | 'per_passenger'
   prepayment_value: string
   full_payment_days: number
+  /** 1 USD necha so'm (panel → Sozlamalar). Kiritilmagan bo'lsa null. */
+  usd_rate?: string | null
+}
+
+/** To'lov rekvizitlari (panel → Sozlamalar → To'lov). Kiritilmagan bo'lsa null. */
+export type PaymentInfo = {
+  card_number: string | null
+  card_holder: string | null
+  bank_details: string | null
+  note: string | null
 }
 
 export type Contacts = {

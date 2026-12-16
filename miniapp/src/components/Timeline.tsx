@@ -26,11 +26,11 @@ export function Timeline({ steps }: { steps: Step[] }) {
               {!last && <span aria-hidden className={cn('w-0.5 flex-1', s.state === 'done' ? 'bg-primary' : 'bg-line')} />}
             </div>
             <div className={cn('flex min-w-0 flex-col gap-0.5 pt-px', !last && 'pb-2')}>
-              <span className={cn('text-sm', s.state === 'current' ? 'font-extrabold' : s.state === 'done' ? 'font-semibold' : 'text-ink-muted')}>
+              <span className={cn('text-[15px]', s.state === 'current' ? 'font-extrabold' : s.state === 'done' ? 'font-semibold' : 'text-ink-muted')}>
                 {s.label}
                 <span className="sr-only">{s.state === 'done' ? ' — bajarildi' : s.state === 'current' ? ' — hozirgi bosqich' : ''}</span>
               </span>
-              {s.sub && <span className="text-xs text-ink-muted">{s.sub}</span>}
+              {s.sub && <span className="text-[13px] text-ink-muted">{s.sub}</span>}
             </div>
           </li>
         )

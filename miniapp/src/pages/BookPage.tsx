@@ -1,3 +1,4 @@
+import { UzsHint } from '../components/UzsHint'
 import { CalendarDays, Loader2, Phone, Send, Users } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -68,7 +69,7 @@ function Summary({ pkg, group }: { pkg: PublicPackage; group: PublicGroup }) {
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[15px] font-extrabold">{pkg.name}</span>
-        <span className="text-[13px] text-ink-muted">
+        <span className="text-[14px] text-ink-muted">
           {dateRange(group.departure_date, group.return_date, true)}
           {price !== null && ` · ${money(price, pkg.currency)} dan / kishi`}
         </span>
@@ -118,7 +119,7 @@ function Notice({ icon, title, children }: { icon: ReactNode; title: string; chi
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">{icon}</span>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-[15px] font-extrabold">{title}</p>
-        <p className="m-0 text-[13px] leading-[1.45] text-ink-muted">{children}</p>
+        <p className="m-0 text-[14px] leading-[1.45] text-ink-muted">{children}</p>
       </div>
     </Card>
   )
@@ -220,7 +221,7 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
 
       {rooms.length > 0 && (
         <section className="flex flex-col gap-1.5" aria-labelledby="room-title">
-          <h2 id="room-title" className="m-0 text-[13px] font-bold text-ink-2">
+          <h2 id="room-title" className="m-0 text-[14px] font-bold text-ink-2">
             Xona turi
           </h2>
           <div role="radiogroup" aria-labelledby="room-title" className="flex flex-col gap-2.5">
@@ -238,7 +239,7 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
       )}
 
       {room && ROOM_CAPACITY[room] > seats && (
-        <p className="m-0 -mt-1 flex gap-2 rounded-input bg-info-bg px-3 py-2.5 text-[13px] leading-[1.45] text-info">
+        <p className="m-0 -mt-1 flex gap-2 rounded-input bg-info-bg px-3 py-2.5 text-[14px] leading-[1.45] text-info">
           <Users size={16} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden />
           <span>
             {ROOM_CAPACITY[room]} kishilik xonada siz bilan birga yana {ROOM_CAPACITY[room] - seats} nafar ziyoratchi joylashadi.
@@ -250,7 +251,7 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
       <Card padding="none" className="flex items-center justify-between gap-3 rounded-btn py-2.5 pl-4 pr-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[15px] font-bold">Yo'lovchilar soni</span>
-          <span className="text-[13px] text-ink-muted">{seats >= maxSeats ? `Bo'sh joy: ${maxSeats} ta` : "Oila a'zolari bilan"}</span>
+          <span className="text-[14px] text-ink-muted">{seats >= maxSeats ? `Bo'sh joy: ${maxSeats} ta` : "Oila a'zolari bilan"}</span>
         </div>
         <Stepper value={seats} min={1} max={maxSeats} onChange={setCount} label="Yo'lovchilar soni" />
       </Card>
@@ -266,19 +267,22 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
       </Field>
 
       <Card variant="tint" padding="none" className="flex flex-col gap-2 px-4 py-[14px]" aria-live="polite">
-        <div className="flex items-baseline justify-between gap-3 text-sm">
+        <div className="flex items-baseline justify-between gap-3 text-[15px]">
           <span className="text-ink-2">
             {seats} × {money(unit, pkg.currency)}
           </span>
-          <span className="text-lg font-extrabold text-primary-dark">{money(total, pkg.currency)}</span>
+          <span className="flex flex-col items-end">
+            <span className="text-lg font-extrabold text-primary-dark">{money(total, pkg.currency)}</span>
+            <UzsHint amount={total} currency={pkg.currency} className="text-[14px]" />
+          </span>
         </div>
         {prepay !== null && (
-          <div className="flex items-baseline justify-between gap-3 text-sm">
+          <div className="flex items-baseline justify-between gap-3 text-[15px]">
             <span className="text-ink-2">Oldindan to'lov</span>
             <span className="font-bold text-ink">{money(prepay, pkg.currency)}</span>
           </div>
         )}
-        <p className="m-0 mt-1 text-[13px] leading-[1.45] text-ink-2">
+        <p className="m-0 mt-1 text-[14px] leading-[1.45] text-ink-2">
           {rules ? `Joylar ${rules.hold_hours} soatga band qilinadi.` : 'Joylar vaqtincha band qilinadi.'} Menejer siz bilan bog'lanadi.
         </p>
       </Card>
@@ -291,8 +295,8 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
             consentNudge && !agreed ? 'border-warn-border bg-warn-bg' : 'border-transparent',
           )}
         >
-          {consentNudge && !agreed && <p className="m-0 text-[13px] font-bold text-warn">Bron qilish uchun roziligingizni belgilang</p>}
-          <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-[1.45] text-ink-2">
+          {consentNudge && !agreed && <p className="m-0 text-[14px] font-bold text-warn">Bron qilish uchun roziligingizni belgilang</p>}
+          <label className="flex cursor-pointer items-start gap-2.5 text-[14px] leading-[1.45] text-ink-2">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-px h-5 w-5 shrink-0 accent-primary" />
             <span>Shaxsiy ma'lumotlarimni bron uchun qayta ishlashga roziman</span>
           </label>
@@ -300,16 +304,16 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
             type="button"
             aria-expanded={showConsent}
             onClick={() => setShowConsent((v) => !v)}
-            className="min-h-11 self-start pl-[30px] text-left text-[13px] font-bold text-primary"
+            className="min-h-11 self-start pl-[30px] text-left text-[14px] font-bold text-primary"
           >
             {showConsent ? 'Matnni yopish' : "Rozilik matnini o'qish"}
           </button>
-          {showConsent && <p className="m-0 whitespace-pre-line rounded-input bg-surface p-3 text-[13px] leading-[1.5] text-ink-2">{me.consent_text}</p>}
+          {showConsent && <p className="m-0 whitespace-pre-line rounded-input bg-surface p-3 text-[14px] leading-[1.5] text-ink-2">{me.consent_text}</p>}
         </div>
       )}
 
       {error && (
-        <p role="alert" className="m-0 rounded-input border border-warn-border bg-warn-bg px-3 py-2.5 text-sm font-semibold text-warn">
+        <p role="alert" className="m-0 rounded-input border border-warn-border bg-warn-bg px-3 py-2.5 text-[15px] font-semibold text-warn">
           {error}
         </p>
       )}

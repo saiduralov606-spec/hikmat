@@ -1,3 +1,5 @@
+import { ScriptToggle } from '../components/ScriptToggle'
+import { UzsHint } from '../components/UzsHint'
 import { CalendarDays, Check, ChevronRight, MapPin, Phone } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -63,15 +65,18 @@ export function CatalogPage() {
       <header className="flex items-center gap-3.5 px-screen pb-3 pt-[18px]">
         <StoryLogo />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[23px] font-extrabold leading-tight tracking-[-0.4px]">Hikmat Travel</span>
-          <span className="text-[14px] font-semibold text-sand-dark">Umra ziyoratlari</span>
+          <span data-latin className="text-[23px] font-extrabold leading-tight tracking-[-0.4px]">Hikmat Travel</span>
+          <span className="text-[15px] font-semibold text-sand-dark">Umra ziyoratlari</span>
         </div>
         <HeaderCall />
       </header>
 
-      <div className="flex flex-col gap-1 px-screen pb-[14px] pt-1.5">
-        <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">Assalomu alaykum!</h1>
-        <p className="m-0 text-sm text-ink-muted">Sizga mos Umra paketini tanlang</p>
+      <div className="flex items-start justify-between gap-3 px-screen pb-[14px] pt-1.5">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">Assalomu alaykum!</h1>
+          <p className="m-0 text-[15px] text-ink-muted">Sizga mos Umra paketini tanlang</p>
+        </div>
+        <ScriptToggle compact className="mt-0.5" />
       </div>
 
       {!data && !error ? (
@@ -159,7 +164,7 @@ function PackageCard({ pkg, groups, index, filtered }: { pkg: PublicPackage; gro
         <div className="flex flex-col gap-1">
           <h2 className="m-0 text-lg font-extrabold">{pkg.name}</h2>
           {/* Tor ekranda qator bo'laklar bo'yicha o'tadi: "•" doim kechalar bilan birga */}
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[14px] text-ink-muted">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <CalendarDays size={16} strokeWidth={2} aria-hidden className="shrink-0" />
               {g ? dateRange(g.departure_date, g.return_date, true) : 'Sanalar tez orada'}
@@ -174,11 +179,14 @@ function PackageCard({ pkg, groups, index, filtered }: { pkg: PublicPackage; gro
           <Highlights pkg={pkg} />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-baseline gap-1">
+          <div className="flex min-w-0 flex-col">
             {price !== null && (
               <>
-                <span className="text-xl font-extrabold text-primary">{money(price, pkg.currency)}</span>
-                <span className="text-[13px] text-ink-muted">{priceVaries(pkg, g) ? 'dan / kishi' : '/ kishi'}</span>
+                <span className="flex items-baseline gap-1">
+                  <span className="text-xl font-extrabold text-primary">{money(price, pkg.currency)}</span>
+                  <span className="text-[15px] text-ink-muted">{priceVaries(pkg, g) ? 'dan / kishi' : '/ kishi'}</span>
+                </span>
+                <UzsHint amount={price} currency={pkg.currency} className="text-[14px]" />
               </>
             )}
           </div>
@@ -201,13 +209,13 @@ function Highlights({ pkg }: { pkg: PublicPackage }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {dist && (
-        <span className="inline-flex items-center gap-1 rounded-chip bg-primary-tint px-2 py-1 text-xs font-bold text-primary-dark">
+        <span className="inline-flex items-center gap-1 rounded-chip bg-primary-tint px-2 py-1 text-[13px] font-bold text-primary-dark">
           <MapPin size={13} strokeWidth={2.4} aria-hidden />
           {dist}
         </span>
       )}
       {inc.length > 0 && (
-        <span className="inline-flex items-center gap-1 rounded-chip bg-neutral-bg px-2 py-1 text-xs font-bold text-ink-2">
+        <span className="inline-flex items-center gap-1 rounded-chip bg-neutral-bg px-2 py-1 text-[13px] font-bold text-ink-2">
           <Check size={13} strokeWidth={2.8} className="text-primary" aria-hidden />
           {inc.join(' · ')}
           {more > 0 && <span className="text-ink-muted"> +{more}</span>}

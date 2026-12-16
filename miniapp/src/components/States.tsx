@@ -22,7 +22,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   return (
     <div className="flex flex-col items-center gap-1.5 rounded-card bg-surface px-5 py-8 text-center">
       <p className="m-0 text-base font-extrabold">{title}</p>
-      {children && <p className="m-0 text-sm text-ink-muted">{children}</p>}
+      {children && <p className="m-0 text-[15px] text-ink-muted">{children}</p>}
     </div>
   )
 }

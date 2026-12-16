@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { buttonClass } from '../components/Button'
 import { Card } from '../components/Card'
 import { MainAction } from '../components/MainAction'
+import { PaymentInfoCard } from '../components/PaymentInfoCard'
 import { ErrorState, Skeleton } from '../components/States'
 import { ApiError } from '../lib/api'
 import { authApi } from '../lib/auth'
@@ -73,7 +74,7 @@ export function DonePage() {
           <span aria-hidden className="not-italic text-sand">”</span>
         </p>
         {booking.code && (
-          <p className="m-0 text-sm text-ink-muted">
+          <p className="m-0 text-[15px] text-ink-muted">
             Bron kodi: <span className="rounded-chip bg-surface px-2 py-1 text-[15px] font-extrabold text-ink">{booking.code}</span>
           </p>
         )}
@@ -88,14 +89,16 @@ export function DonePage() {
         </Row>
       </Card>
 
+      <PaymentInfoCard amountText={passed?.prepay ? `${money(passed.prepay, cur)} (oldindan to'lov)` : undefined} />
+
       <section className="flex flex-col gap-2.5" aria-labelledby="next-title">
         <h2 id="next-title" className="m-0 text-base font-extrabold">
           Keyingi qadamlar
         </h2>
         <ol className="m-0 flex list-none flex-col gap-3 rounded-card bg-surface p-4">
           {steps.map((s, i) => (
-            <li key={i} className="flex gap-3 text-sm leading-[1.45]">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-extrabold text-primary-dark">{i + 1}</span>
+            <li key={i} className="flex gap-3 text-[15px] leading-[1.45]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-tint text-[13px] font-extrabold text-primary-dark">{i + 1}</span>
               <span>{s}</span>
             </li>
           ))}
@@ -113,7 +116,7 @@ export function DonePage() {
 
 function Row({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-sm first:border-t-0', className)}>
+    <div className={cn('flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-[15px] first:border-t-0', className)}>
       <span className="text-ink-muted">{label}</span>
       <span className="text-right">{children}</span>
     </div>

@@ -13,11 +13,13 @@ from app.core.telegram_auth import InitDataError, TelegramUser, validate_init_da
 from app.models import Group, Package
 from app.models.enums import GroupStatus
 from app.schemas.common import (
-    BookingRulesOut, ContactsOut, PublicGroupOut, PublicPackageOut, PublicStoryOut, StoryCommentIn,
+    BookingRulesOut, ContactsOut, PaymentInfoOut, PublicGroupOut, PublicPackageOut, PublicStoryOut, StoryCommentIn,
     StoryLikeIn,
 )
 from app.services import package_photos, story_service
-from app.services.settings_service import get_booking_settings, get_contact_settings
+from app.services.settings_service import (
+    get_booking_settings, get_contact_settings, get_payment_info, get_usd_rate,
+)
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -90,7 +92,18 @@ async def booking_rules(session: SessionDep):
         prepayment_mode=cfg.prepayment_mode,
         prepayment_value=cfg.prepayment_value,
         full_payment_days=cfg.full_payment_days,
+        usd_rate=await get_usd_rate(session),
     )
+
+
+@router.get("/payment-info", response_model=PaymentInfoOut | None)
+async def payment_info(session: SessionDep):
+    """Oldindan to'lov qayerga qilinadi (karta / bank rekvizitlari). Kiritilmagan bo'lsa — null."""
+    info = await get_payment_info(session)
+    if info.is_empty():
+        return None
+    return PaymentInfoOut(card_number=info.card_number or None, card_holder=info.card_holder or None,
+                          bank_details=info.bank_details or None, note=info.note or None)
 
 
 @router.get("/contacts", response_model=ContactsOut)

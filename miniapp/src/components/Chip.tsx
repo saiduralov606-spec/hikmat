@@ -24,7 +24,7 @@ type Props = HTMLAttributes<HTMLSpanElement> & { tone?: ChipTone }
 export function Chip({ tone = 'neutral', className, ...rest }: Props) {
   return (
     <span
-      className={cn('inline-flex items-center whitespace-nowrap rounded-chip px-2 py-1 text-xs font-bold', TONE[tone], className)}
+      className={cn('inline-flex items-center whitespace-nowrap rounded-chip px-2 py-1 text-[13px] font-bold', TONE[tone], className)}
       {...rest}
     />
   )
@@ -97,7 +97,7 @@ export function FilterChip({ active, className, onClick, type = 'button', ...res
         onClick?.(e)
       }}
       className={cn(
-        'h-9 shrink-0 rounded-[18px] px-4 text-sm font-semibold transition',
+        'h-9 shrink-0 rounded-[18px] px-4 text-[15px] font-semibold transition',
         active ? 'border border-primary bg-primary text-white' : 'border border-line bg-surface text-ink',
         className,
       )}

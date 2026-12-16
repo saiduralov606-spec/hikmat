@@ -150,6 +150,26 @@ async def test_packages_list_and_errors():
     assert (await Harness(FakeBackend(fail=True), _config()).send(text="/start"))[0].text == texts.TECH_ERROR
 
 
+async def test_shared_package_link_shows_package_first():
+    dep = date.today() + timedelta(days=20)
+    pkg = {"id": 7, "name": "VIP 14 kun", "nights_makkah": 7, "nights_madinah": 7, "includes": [],
+           "currency": "USD", "min_price": "2300.00",
+           "groups": [{"departure_date": str(dep), "return_date": str(dep + timedelta(days=14)),
+                       "free_seats": 5, "status": "open", "room_prices": {}}]}
+    backend = FakeBackend(packages=[pkg])
+    h = Harness(backend, _config("https://app.example.uz"))
+    out = await h.send(text="/start pk_7")
+    assert out[0].text.startswith(texts.SHARED_PACKAGE_INTRO) and "VIP 14 kun" in out[0].text
+    assert out[0].reply_markup.inline_keyboard[0][0].web_app.url == "https://app.example.uz/packages/7"
+    assert out[1].text == texts.WELCOME_NEW  # keyin odatdagi kutib olish
+    # Referal emas
+    await h.send(contact=Contact(phone_number="998901234567", first_name="Karim", user_id=100))
+    assert backend.links[0]["referral_code"] is None
+
+    out = await Harness(FakeBackend(packages=[pkg]), _config("https://app.example.uz")).send(text="/start pk_99")
+    assert out[0].text == texts.SHARED_PACKAGE_GONE
+
+
 async def test_contacts_and_fallback():
     h = Harness(FakeBackend(), _config())
     assert "+998 71 200 00 00" in (await h.send(text=texts.BTN_CONTACTS))[0].text

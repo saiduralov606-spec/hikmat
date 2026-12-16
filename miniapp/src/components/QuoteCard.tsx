@@ -10,7 +10,7 @@ export function QuoteCard({ text, className }: { text: string; className?: strin
       <img src="/logo-mark.svg" alt="" aria-hidden className="pointer-events-none absolute -bottom-10 -right-8 h-40 w-40 opacity-[0.08] brightness-0 invert" />
       <span aria-hidden className="block h-9 text-[56px] font-extrabold leading-none text-sand">“</span>
       <blockquote className="m-0 text-[19px] font-extrabold leading-[1.35] tracking-[-0.2px]">{text}</blockquote>
-      <figcaption className="mt-3 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[1.5px] text-primary-onDark">
+      <figcaption className="mt-3 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[1.5px] text-primary-onDark">
         <span aria-hidden className="h-px w-6 bg-sand" />
         Hikmat Travel
       </figcaption>

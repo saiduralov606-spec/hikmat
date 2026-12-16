@@ -203,6 +203,15 @@ class BookingRulesOut(BaseModel):
     prepayment_mode: str  # "percent" yoki "per_passenger"
     prepayment_value: Decimal
     full_payment_days: int  # to'liq to'lov jo'nashdan necha kun oldin
+    # Mini App'da dollar narx yonida "≈ 18,6 mln so'm" ko'rsatish uchun (panel → Sozlamalar → kurs)
+    usd_rate: Decimal | None = None
+
+
+class PaymentInfoOut(BaseModel):
+    card_number: str | None
+    card_holder: str | None
+    bank_details: str | None
+    note: str | None
 
 
 class ContactsOut(BaseModel):

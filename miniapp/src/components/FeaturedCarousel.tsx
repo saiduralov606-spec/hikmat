@@ -121,7 +121,7 @@ function Slide({ item, index, total, single }: { item: Featured; index: number; 
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-ink/5" />
 
-      <span className={cn('absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-extrabold', badge.className)}>
+      <span className={cn('absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-extrabold', badge.className)}>
         <Icon size={14} strokeWidth={2.4} aria-hidden />
         {badge.label(item)}
       </span>
@@ -129,7 +129,7 @@ function Slide({ item, index, total, single }: { item: Featured; index: number; 
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 text-white">
         <div className="flex flex-col gap-1">
           <h2 className="m-0 text-[22px] font-extrabold leading-tight tracking-[-0.3px]">{pkg.name}</h2>
-          <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[13px] text-white/85">
+          <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[14px] text-white/85">
             <CalendarDays size={15} strokeWidth={2} aria-hidden />
             {dateRange(group.departure_date, group.return_date, true)}
             {nights && (
@@ -144,12 +144,12 @@ function Slide({ item, index, total, single }: { item: Featured; index: number; 
           {price !== null ? (
             <span className="flex items-baseline gap-1">
               <span className="text-2xl font-extrabold">{money(price, pkg.currency)}</span>
-              {priceVaries(pkg, group) && <span className="text-[13px] text-white/75">dan</span>}
+              {priceVaries(pkg, group) && <span className="text-[14px] text-white/75">dan</span>}
             </span>
           ) : (
             <span />
           )}
-          <span className="inline-flex h-10 items-center gap-1 rounded-btn bg-surface px-3.5 text-sm font-extrabold text-primary-dark">
+          <span className="inline-flex h-10 items-center gap-1 rounded-btn bg-surface px-3.5 text-[15px] font-extrabold text-primary-dark">
             Batafsil
             <ChevronRight size={16} strokeWidth={2.4} aria-hidden />
           </span>

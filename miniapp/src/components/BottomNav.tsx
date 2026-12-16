@@ -25,7 +25,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               onClick={() => haptic('light')}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-11 w-full flex-col items-center gap-1 px-1 py-1 text-center text-xs transition-colors',
+                  'flex min-h-11 w-full flex-col items-center gap-1 px-1 py-1 text-center text-[13px] transition-colors',
                   isActive ? 'font-bold text-primary' : 'font-semibold text-ink-muted',
                 )
               }

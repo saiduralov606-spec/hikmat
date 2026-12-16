@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select, update
 
+from app.core.fmt import TZ  # davr Toshkent kunlari bilan hisoblanadi
 from app.models import BotUser
 from app.models.enums import UserRole
 from tests.conftest import TEST_BOT_TOKEN, TEST_INTERNAL_KEY
@@ -90,7 +91,7 @@ async def test_dashboard_audience_counts(http, session):
     await session.commit()
 
     a = await _audience(http, director, period="custom",
-                        start=str((now - timedelta(days=15)).date()), end=str(now.date()))
+                        start=str((now.astimezone(TZ) - timedelta(days=15)).date()), end=str(now.astimezone(TZ).date()))
     assert a["total"] == 4  # xodim (900) hisobga olinmaydi
     assert a["new_today"] == 2  # 601, 602
     assert a["new_period"] == 3  # 601, 602, 603

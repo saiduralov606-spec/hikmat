@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { haptic, mainButton, mainButtonParams } from '../lib/telegram'
+import { tr, useScript } from '../lib/translit'
 import { Button } from './Button'
 
 /**
@@ -16,6 +17,7 @@ type Props = {
 
 export function MainAction({ text, onClick, disabled, loading }: Props) {
   const tg = mainButton()
+  const scriptMode = useScript() // MainButton DOM'dan tashqarida — matnni o'zimiz o'giramiz
   const handler = useRef(onClick)
   handler.current = onClick
 
@@ -35,10 +37,10 @@ export function MainAction({ text, onClick, disabled, loading }: Props) {
 
   useEffect(() => {
     if (!tg) return
-    tg.setParams(mainButtonParams(text, !disabled && !loading))
+    tg.setParams(mainButtonParams(tr(text), !disabled && !loading))
     if (loading) tg.showProgress(false)
     else tg.hideProgress()
-  }, [tg, text, disabled, loading])
+  }, [tg, text, disabled, loading, scriptMode])
 
   if (tg) return null
   return (

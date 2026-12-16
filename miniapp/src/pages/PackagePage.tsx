@@ -1,16 +1,18 @@
-import { Check, MessageCircle, Phone } from 'lucide-react'
+import { Check, MessageCircle, Phone, Share2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BackAction } from '../components/BackAction'
 import { RadioCard } from '../components/Form'
 import { MainAction } from '../components/MainAction'
-import { Photo } from '../components/Photo'
+import { Gallery } from '../components/Gallery'
+import { UzsHint } from '../components/UzsHint'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
 import { cached, useApi } from '../lib/api'
 import { cn } from '../lib/cn'
 import { dateRange, day, money, seatsText } from '../lib/format'
 import { ROOM_LABEL, ROOM_ORDER, bookable, nearestGroup, packagePrice, packageSummary, priceVaries } from '../lib/packages'
 import { haptic, openTelegram } from '../lib/telegram'
+import { tr } from '../lib/translit'
 import type { Contacts, PublicGroup, PublicPackage } from '../lib/types'
 
 /** Paket sahifasi — docs/design/screens/Paket.png */
@@ -79,18 +81,22 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
   return (
     <div className="mx-auto max-w-[480px]">
       <div className="relative">
-        <Photo src={pkg.photos[0]} alt={pkg.name} className="h-[230px]" />
+        <Gallery photos={pkg.photos} alt={pkg.name} className="h-[260px]" />
         <BackAction floating className="absolute left-4 top-[14px]" />
+        <ShareButton pkg={pkg} price={price} />
       </div>
 
       <div className="relative -mt-6 flex flex-col gap-[22px] rounded-t-[24px] bg-bg px-screen pb-6 pt-[22px]">
         <div className="flex flex-col gap-1.5">
           <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">{pkg.name}</h1>
-          {summary && <p className="m-0 whitespace-pre-line text-sm leading-[1.45] text-ink-muted">{summary}</p>}
+          {summary && <p className="m-0 whitespace-pre-line text-[15px] leading-[1.45] text-ink-muted">{summary}</p>}
           {price !== null && (
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-[26px] font-extrabold text-primary">{money(price, pkg.currency)}</span>
-              <span className="text-sm text-ink-muted">{priceVaries(pkg, picked) ? 'dan / bir kishi uchun' : '/ bir kishi uchun'}</span>
+            <div className="mt-1 flex flex-col gap-0.5">
+              <div className="flex items-baseline gap-1">
+                <span className="text-[26px] font-extrabold text-primary">{money(price, pkg.currency)}</span>
+                <span className="text-[15px] text-ink-muted">{priceVaries(pkg, picked) ? 'dan / bir kishi uchun' : '/ bir kishi uchun'}</span>
+              </div>
+              <UzsHint amount={price} currency={pkg.currency} />
             </div>
           )}
         </div>
@@ -109,7 +115,7 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
             </div>
           )}
           {pkg.groups.length > 0 && !hasBookable && (
-            <p className="m-0 text-[13px] text-ink-muted">Hamma sanalarda joy tugagan. Menejer sizga boshqa sana taklif qiladi.</p>
+            <p className="m-0 text-[14px] text-ink-muted">Hamma sanalarda joy tugagan. Menejer sizga boshqa sana taklif qiladi.</p>
           )}
         </section>
 
@@ -126,7 +132,7 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
                 </div>
               ))}
             </div>
-            <p className="m-0 text-[13px] text-ink-muted">Bir kishi uchun. Xona turini bron qilishda tanlaysiz.</p>
+            <p className="m-0 text-[14px] text-ink-muted">Bir kishi uchun. Xona turini bron qilishda tanlaysiz.</p>
           </section>
         )}
 
@@ -137,7 +143,7 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
             </h2>
             <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-2.5 rounded-card bg-surface px-4 py-[14px]">
               {pkg.includes.map((inc) => (
-                <li key={inc} className="flex min-w-0 items-center gap-2 text-sm">
+                <li key={inc} className="flex min-w-0 items-center gap-2 text-[15px]">
                   <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
                     <Check size={13} strokeWidth={3} aria-hidden />
                   </span>
@@ -161,7 +167,7 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
                 .filter((h) => h.hotel)
                 .map((h, i) => (
                   <div key={h.city} className={cn('flex flex-col gap-0.5 py-3', i > 0 && 'border-t border-line-soft')}>
-                    <span className="text-[13px] text-ink-muted">
+                    <span className="text-[14px] text-ink-muted">
                       {h.city}
                       {h.nights > 0 && ` · ${h.nights} kecha`}
                     </span>
@@ -183,6 +189,32 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
   )
 }
 
+/**
+ * Paketni ulashish: Telegram'ning "kimga yuborish" oynasi ochiladi. Havola botga olib boradi
+ * (/start pk_<id>), bot paket kartasini va "Ilovani ochish" tugmasini ko'rsatadi.
+ */
+function ShareButton({ pkg, price }: { pkg: PublicPackage; price: number | null }) {
+  const { data } = useApi<Contacts>('/public/contacts')
+  const bot = data?.bot_username
+  if (!bot) return null
+  const share = () => {
+    haptic('light')
+    const link = `https://t.me/${bot}?start=pk_${pkg.id}`
+    const text = `${tr(pkg.name)}${price !== null ? ` — ${money(price, pkg.currency)}${tr(' dan')}` : ''}`
+    openTelegram(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`)
+  }
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="absolute right-4 top-[14px] inline-flex h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-extrabold text-primary-dark shadow-[0_2px_8px_rgba(30,36,22,0.15)]"
+    >
+      <Share2 size={18} strokeWidth={2.4} aria-hidden />
+      Ulashish
+    </button>
+  )
+}
+
 /** Bron qilishdan oldin savol: qo'ng'iroq yoki botga yozish (Umra — katta qaror, ko'pchilik avval gaplashadi). */
 function AskManager({ pkg }: { pkg: PublicPackage }) {
   const { data } = useApi<Contacts>('/public/contacts')
@@ -195,7 +227,7 @@ function AskManager({ pkg }: { pkg: PublicPackage }) {
         <h2 id="ask-title" className="m-0 text-base font-extrabold text-primary-dark">
           Savolingiz bormi?
         </h2>
-        <p className="m-0 text-[13px] leading-[1.45] text-ink-2">Menejer «{pkg.name}» paketi bo'yicha hamma narsani tushuntirib beradi.</p>
+        <p className="m-0 text-[14px] leading-[1.45] text-ink-2">Menejer «{pkg.name}» paketi bo'yicha hamma narsani tushuntirib beradi.</p>
       </div>
       <div className={cn('grid gap-2.5', phone && bot ? 'grid-cols-2' : 'grid-cols-1')}>
         {phone && (

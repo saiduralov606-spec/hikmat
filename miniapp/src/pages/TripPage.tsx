@@ -6,6 +6,7 @@ import { buttonClass } from '../components/Button'
 import { Card, CardTitle } from '../components/Card'
 import { FilterChip } from '../components/Chip'
 import { MainAction } from '../components/MainAction'
+import { PaymentInfoCard } from '../components/PaymentInfoCard'
 import { ProgressBar } from '../components/ProgressBar'
 import { QuoteCard } from '../components/QuoteCard'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
@@ -63,7 +64,7 @@ function Header({ code }: { code?: string | null }) {
     <header className="flex items-center justify-between gap-3 px-screen pb-3 pt-[18px]">
       <div className="flex min-w-0 flex-col gap-0.5">
         <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.3px]">Mening safarim</h1>
-        {code && <span className="text-[13px] text-ink-muted">Bron kodi: {code}</span>}
+        {code && <span className="text-[14px] text-ink-muted">Bron kodi: {code}</span>}
       </div>
       <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-[52px] w-[52px] shrink-0 rounded-full object-cover shadow-card" />
     </header>
@@ -76,7 +77,7 @@ function Gate({ icon, title, children }: { icon: ReactNode; title: string; child
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">{icon}</span>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-[15px] font-extrabold">{title}</p>
-        <p className="m-0 text-[13px] leading-[1.45] text-ink-muted">{children}</p>
+        <p className="m-0 text-[14px] leading-[1.45] text-ink-muted">{children}</p>
       </div>
     </Card>
   )
@@ -186,7 +187,7 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-lg font-extrabold">{t.package_name}</span>
-            <span className="text-[13px] text-primary-onDark">
+            <span className="text-[14px] text-primary-onDark">
               {day(t.departure_date)}
               {flight.route ? ` · ${flight.route}` : ` – ${day(t.return_date)}`}
             </span>
@@ -194,20 +195,20 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
           {!cancelled && t.status !== 'completed' && (
             <div className="flex shrink-0 flex-col items-center rounded-input bg-sand px-2.5 py-2 text-sand-on">
               {t.status === 'traveling' || days <= 0 ? (
-                <span className="text-[13px] font-extrabold leading-none">Safarda</span>
+                <span className="text-[14px] font-extrabold leading-none">Safarda</span>
               ) : (
                 <>
                   <span className="text-xl font-extrabold leading-none">{days}</span>
-                  <span className="text-[11px] font-bold">kun qoldi</span>
+                  <span className="text-[12px] font-bold">kun qoldi</span>
                 </>
               )}
             </div>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-xs font-semibold">{t.passengers_count} yo'lovchi</span>
-          {nights && <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-xs font-semibold">{nights}</span>}
-          {flight.extra && <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-xs font-semibold">{flight.extra}</span>}
+          <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-[13px] font-semibold">{t.passengers_count} yo'lovchi</span>
+          {nights && <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-[13px] font-semibold">{nights}</span>}
+          {flight.extra && <span className="rounded-[10px] bg-white/[0.14] px-2.5 py-1.5 text-[13px] font-semibold">{flight.extra}</span>}
         </div>
       </Card>
 
@@ -226,7 +227,7 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
             .map((r) => `${r.name} — ${DOC_LABEL[r.type]}${r.reason ? `: ${r.reason}` : ''}`)
             .join('; ')}
           action={
-            <Link to={`/trip/${t.id}/documents`} className="inline-flex h-10 shrink-0 items-center rounded-input bg-warn px-[14px] text-[13px] font-bold text-white">
+            <Link to={`/trip/${t.id}/documents`} className="inline-flex h-10 shrink-0 items-center rounded-input bg-warn px-[14px] text-[14px] font-bold text-white">
               Yuklash
             </Link>
           }
@@ -235,6 +236,10 @@ function TripView({ trip: t, rules }: { trip: Trip; rules?: BookingRules }) {
 
       {!(cancelled && paid <= 0) && (
         <PaymentCard total={total} paid={paid} balance={balance} currency={cur} due={t.payment_due_date} payments={t.payments} cancelled={cancelled} />
+      )}
+
+      {!cancelled && balance > 0 && (
+        <PaymentInfoCard amountText={money(prepayLeft ? prepayLeft : balance, cur) + (prepayLeft ? " (oldindan to'lov)" : '')} />
       )}
 
       {!isFinished(t.status) && <DocsLink trip={t} />}
@@ -265,23 +270,23 @@ function PaymentCard(props: {
     <Card className="flex flex-col gap-3 rounded-[18px]">
       <div className="flex items-baseline justify-between gap-3">
         <CardTitle>To'lov</CardTitle>
-        <span className="text-[13px] text-ink-muted">Jami {money(total, cur)}</span>
+        <span className="text-[14px] text-ink-muted">Jami {money(total, cur)}</span>
       </div>
       {!cancelled && <ProgressBar value={paid} max={total} size="lg" label={`To'langan: ${total > 0 ? Math.round((paid / total) * 100) : 0}%`} />}
       <div className="grid grid-cols-2 gap-2.5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-ink-muted">To'langan</span>
+          <span className="text-[13px] text-ink-muted">To'langan</span>
           <span className="text-lg font-extrabold text-primary">{money(paid, cur)}</span>
         </div>
         {!cancelled && <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-ink-muted">Qoldiq</span>
+          <span className="text-[13px] text-ink-muted">Qoldiq</span>
           <span className={cn('text-lg font-extrabold', full ? 'text-primary-dark' : 'text-ink')}>{money(Math.max(0, balance), cur)}</span>
         </div>}
       </div>
       {cancelled ? (
-        <span className="text-[13px] text-ink-muted">Bron bekor qilingan. Pulni qaytarish bo'yicha ofis bilan bog'laning.</span>
+        <span className="text-[14px] text-ink-muted">Bron bekor qilingan. Pulni qaytarish bo'yicha ofis bilan bog'laning.</span>
       ) : (
-        <span className="text-[13px] text-ink-muted">{full ? "To'liq to'langan. Rahmat!" : `To'liq to'lov muddati: ${day(due)}`}</span>
+        <span className="text-[14px] text-ink-muted">{full ? "To'liq to'langan. Rahmat!" : `To'liq to'lov muddati: ${day(due)}`}</span>
       )}
       {payments.length > 0 && (
         <>
@@ -289,7 +294,7 @@ function PaymentCard(props: {
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="-mb-2 flex min-h-11 items-center justify-between border-t border-line-soft text-left text-[13px] font-bold text-primary"
+            className="-mb-2 flex min-h-11 items-center justify-between border-t border-line-soft text-left text-[14px] font-bold text-primary"
           >
             To'lovlar tarixi ({payments.length})
             <ChevronDown size={18} strokeWidth={2.4} aria-hidden className={cn('transition', open && 'rotate-180')} />
@@ -297,10 +302,10 @@ function PaymentCard(props: {
           {open && (
             <ul className="m-0 flex list-none flex-col p-0">
               {payments.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-sm first:border-t-0">
+                <li key={p.id} className="flex items-center justify-between gap-3 border-t border-line-soft py-2.5 text-[15px] first:border-t-0">
                   <span className="flex min-w-0 flex-col">
                     <span className="font-semibold">{p.kind === 'refund' ? 'Qaytarildi' : METHOD[p.method]}</span>
-                    <span className="text-xs text-ink-muted">{dateTime(p.confirmed_at ?? p.created_at)}</span>
+                    <span className="text-[13px] text-ink-muted">{dateTime(p.confirmed_at ?? p.created_at)}</span>
                   </span>
                   <span className={cn('shrink-0 font-bold', p.kind === 'refund' && 'text-warn')}>
                     {money(p.kind === 'refund' ? -Number(p.booking_amount) : p.booking_amount, cur)}
@@ -328,7 +333,7 @@ function DocsLink({ trip }: { trip: Trip }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-extrabold">Yo'lovchilar va hujjatlar</span>
-        <span className="text-[13px] text-ink-muted">
+        <span className="text-[14px] text-ink-muted">
           {accepted >= needed
             ? 'Hamma hujjatlar qabul qilindi'
             : `${needed} ta hujjatdan ${accepted} tasi qabul qilindi${pending ? `, ${pending} tasi tekshirilmoqda` : ''}`}

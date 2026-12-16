@@ -11,6 +11,7 @@ export function SettingsPage() {
     <section className="page page-narrow">
       <h1 className="page-title">Sozlamalar</h1>
       <BookingRules />
+      <PaymentInfoForm />
       <ContactsForm />
       <StaffList />
     </section>
@@ -74,11 +75,76 @@ function BookingRules() {
       </fieldset>
       <label className="field"><span>Dollar kursi: 1 USD = ? so'm (ixtiyoriy)</span>
         <input className="input" inputMode="decimal" value={f.usd_rate ?? ''} onChange={(e) => setF({ ...f, usd_rate: e.target.value.replace(',', '.') })} placeholder="12800" />
-        <span className="muted small">So'mda to'lov kiritilganda formaga oldindan qo'yiladi, kassir o'zgartirishi mumkin</span>
+        <span className="muted small">Mini App'da dollar narx ostida «≈ X mln so'm» ko'rinadi. So'mda to'lov kiritilganda ham formaga oldindan qo'yiladi</span>
       </label>
       <p className="muted small">
         Bron muddati va to'liq to'lov sanasi faqat yangi bronlarga ta'sir qiladi. Oldindan to'lov qoidasi hali tasdiqlanmagan bronlarga ham qo'llanadi.
       </p>
+      <ErrorText error={err} />
+      {msg && <p className="small" role="status">✓ {msg}</p>}
+      <button className="btn btn-primary" disabled={saving}>{saving ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+    </form>
+  )
+}
+
+type PaymentInfo = {
+  card_number: string
+  card_holder: string
+  bank_details: string
+  note: string
+}
+
+/** Mijozga bron qilgach va "Mening safarim"da ko'rsatiladigan to'lov rekvizitlari. */
+function PaymentInfoForm() {
+  const { data, error } = useApi<PaymentInfo>('/settings/payment-info')
+  const [f, setF] = useState<PaymentInfo | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (data) setF(data)
+  }, [data])
+
+  if (!f) return <div className="card">{error ? <p className="form-error">{error}</p> : <p className="muted">Yuklanmoqda…</p>}</div>
+  const set = (k: keyof PaymentInfo) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setSaving(true)
+    setErr(null)
+    setMsg(null)
+    try {
+      setF(await api<PaymentInfo>('/settings/payment-info', { method: 'PUT', body: JSON.stringify(f) }))
+      setMsg("Saqlandi — Mini App'da darhol ko'rinadi")
+    } catch (er) {
+      setErr(errText(er))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="card form" onSubmit={submit}>
+      <h2 className="card-title">To'lov rekvizitlari (Mini App)</h2>
+      <p className="muted small">
+        Mijoz bron qilgach va «Mening safarim» sahifasida qarzi bo'lsa ko'radi. Karta raqamini bir bosishda nusxalaydi. Hammasi bo'sh qolsa, blok ko'rsatilmaydi.
+      </p>
+      <div className="row-2">
+        <label className="field"><span>Karta raqami</span>
+          <input className="input" inputMode="numeric" value={f.card_number} onChange={set('card_number')} placeholder="8600 1234 5678 9012" />
+        </label>
+        <label className="field"><span>Karta egasi</span>
+          <input className="input" value={f.card_holder} onChange={set('card_holder')} maxLength={120} placeholder="SAIDMUBORAK ..." />
+        </label>
+      </div>
+      <label className="field"><span>Bank rekvizitlari (ixtiyoriy)</span>
+        <textarea className="input" rows={3} value={f.bank_details} onChange={set('bank_details')} maxLength={1000}
+          placeholder={'"Hikmat Travel" MChJ\nH/r: 2020 8000 ...\nMFO: 00000, STIR: 000000000'} />
+      </label>
+      <label className="field"><span>Izoh (ixtiyoriy)</span>
+        <input className="input" value={f.note} onChange={set('note')} maxLength={300} placeholder="To'lov qilgach, chekni menejerga yuboring" />
+      </label>
       <ErrorText error={err} />
       {msg && <p className="small" role="status">✓ {msg}</p>}
       <button className="btn btn-primary" disabled={saving}>{saving ? 'Saqlanmoqda…' : 'Saqlash'}</button>

@@ -15,6 +15,25 @@ log = logging.getLogger(__name__)
 
 REFERRAL_PREFIX = "ag_"
 STAFF_PREFIX = "st_"  # panel "Telegram'ni ulash" havolasi: xodim ish xabarlarini oladi
+PACKAGE_PREFIX = "pk_"  # Mini App'dagi "Ulashish": t.me/<bot>?start=pk_<paket id>
+
+
+async def _show_shared_package(message: Message, arg: str, backend: Backend, config: Config) -> None:
+    """Do'sti ulashgan paket: avval o'sha paket kartochkasi (ilovada ochish tugmasi bilan)."""
+    pid = arg[len(PACKAGE_PREFIX):]
+    if not pid.isdigit():
+        return
+    try:
+        items = await backend.packages()
+    except BackendError:
+        log.exception("packages")
+        return
+    pkg = next((p for p in items if str(p["id"]) == pid), None)
+    if pkg is None:
+        await message.answer(texts.SHARED_PACKAGE_GONE)
+        return
+    markup = keyboards.open_app(config.miniapp_url, f"/packages/{pkg['id']}") if config.miniapp_url else None
+    await message.answer(texts.SHARED_PACKAGE_INTRO + "\n\n" + texts.package_card(pkg), reply_markup=markup)
 
 
 async def _show_app(message: Message, config: Config) -> None:
@@ -42,6 +61,8 @@ async def start(message: Message, command: CommandObject, state: FSMContext, bac
     if command.args and command.args.startswith(STAFF_PREFIX):
         await _link_staff(message, command.args, backend)
         return
+    if command.args and command.args.startswith(PACKAGE_PREFIX):
+        await _show_shared_package(message, command.args, backend, config)
     # t.me/<bot>?start=ag_<kod> — agent havolasi. Kontakt kelguncha eslab turamiz.
     if command.args and command.args.startswith(REFERRAL_PREFIX):
         await state.update_data(referral=command.args)

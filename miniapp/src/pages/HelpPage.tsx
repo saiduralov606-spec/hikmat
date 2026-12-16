@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { ContactBlock } from '../components/ContactBlock'
 import { QuoteCard } from '../components/QuoteCard'
+import { ScriptToggle } from '../components/ScriptToggle'
 import { MOTTO } from '../lib/quotes'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -24,8 +25,15 @@ export function HelpPage() {
     <div className="mx-auto flex max-w-[480px] flex-col gap-5 px-screen pb-5 pt-[18px]">
       <header className="flex min-h-11 flex-col justify-center gap-0.5">
         <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.4px]">Yordam</h1>
-        <p className="m-0 text-sm text-ink-muted">Savolingiz bo'lsa, biz bilan bog'laning</p>
+        <p className="m-0 text-[15px] text-ink-muted">Savolingiz bo'lsa, biz bilan bog'laning</p>
       </header>
+
+      <section className="flex flex-col gap-2.5" aria-labelledby="script-title">
+        <h2 id="script-title" className="m-0 text-base font-extrabold">
+          Yozuv
+        </h2>
+        <ScriptToggle />
+      </section>
 
       <ContactBlock />
 
@@ -40,7 +48,7 @@ export function HelpPage() {
                 <span className="flex-1">{f.q}</span>
                 <ChevronDown size={18} strokeWidth={2.2} className="shrink-0 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
               </summary>
-              <div className="px-4 pb-4 text-sm leading-[1.5] text-ink-2">{f.a}</div>
+              <div className="px-4 pb-4 text-[15px] leading-[1.5] text-ink-2">{f.a}</div>
             </details>
           ))}
         </div>

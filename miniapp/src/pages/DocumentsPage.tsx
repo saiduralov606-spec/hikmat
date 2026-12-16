@@ -82,11 +82,11 @@ function DocumentsView({ bookingId }: { bookingId: number }) {
 
   return (
     <>
-      <p className="-mt-2 m-0 text-[13px] text-ink-muted">
+      <p className="-mt-2 m-0 text-[14px] text-ink-muted">
         {trip.package_name} · Bron kodi: {trip.code}
       </p>
       {!closed && (
-        <Card variant="tint" padding="none" className="px-4 py-[14px] text-[13px] leading-[1.45]">
+        <Card variant="tint" padding="none" className="px-4 py-[14px] text-[14px] leading-[1.45]">
           Har bir yo'lovchi uchun pasportning rasm sahifasi va fotosurat kerak. Telefon kamerasi bilan aniq, yorug' joyda suratga oling. JPG, PNG yoki PDF, {MAX_MB} MB
           gacha. Pasport ma'lumotlarini menejer rasmdan o'zi kiritadi.
         </Card>
@@ -116,7 +116,7 @@ function PassengerCard({ index, passenger: p, docTypes, closed, onChange }: { in
     <Card as="article" className="flex flex-col gap-1" aria-label={`${index + 1}-yo'lovchi: ${p.full_name}`}>
       <div className="flex items-start justify-between gap-3 pb-1">
         <div className="flex min-w-0 flex-col">
-          <span className="text-xs text-ink-muted">{index + 1}-yo'lovchi</span>
+          <span className="text-[13px] text-ink-muted">{index + 1}-yo'lovchi</span>
           <CardTitle className="break-words">{p.full_name}</CardTitle>
         </div>
         {p.visa_status !== 'not_started' && <Chip tone={visaTone}>{visaLabel}</Chip>}
@@ -163,7 +163,7 @@ function DocRow({ passengerId, type, doc, closed, onUploaded }: { passengerId: n
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[15px] font-bold">{title}</span>
-          {doc ? <DocumentStatusChip status={doc.status} className="self-start" /> : <span className="text-xs text-ink-muted">{hint}</span>}
+          {doc ? <DocumentStatusChip status={doc.status} className="self-start" /> : <span className="text-[13px] text-ink-muted">{hint}</span>}
         </div>
         {canUpload && (
           <>
@@ -191,9 +191,9 @@ function DocRow({ passengerId, type, doc, closed, onUploaded }: { passengerId: n
           </>
         )}
       </div>
-      {doc?.status === 'rejected' && doc.reject_reason && <p className="m-0 text-[13px] text-danger">Sababi: {doc.reject_reason}</p>}
+      {doc?.status === 'rejected' && doc.reject_reason && <p className="m-0 text-[14px] text-danger">Sababi: {doc.reject_reason}</p>}
       {error && (
-        <p role="alert" className="m-0 text-[13px] font-semibold text-danger">
+        <p role="alert" className="m-0 text-[14px] font-semibold text-danger">
           {error}
         </p>
       )}
@@ -232,7 +232,7 @@ function IssuedRow({ doc }: { doc: ClientDocument }) {
         </Button>
       </div>
       {error && (
-        <p role="alert" className="m-0 text-[13px] font-semibold text-danger">
+        <p role="alert" className="m-0 text-[14px] font-semibold text-danger">
           {error}
         </p>
       )}
@@ -269,9 +269,9 @@ function AddPassenger({ bookingId, index, left, onAdded }: { bookingId: number; 
   return (
     <Card as="section" className="flex flex-col gap-3" aria-labelledby="add-pax">
       <div className="flex flex-col">
-        <span className="text-xs text-ink-muted">{index + 1}-yo'lovchi</span>
+        <span className="text-[13px] text-ink-muted">{index + 1}-yo'lovchi</span>
         <CardTitle id="add-pax">Yo'lovchini qo'shing</CardTitle>
-        {left > 1 && <span className="text-[13px] text-ink-muted">Yana {left} ta yo'lovchi kiritiladi</span>}
+        {left > 1 && <span className="text-[14px] text-ink-muted">Yana {left} ta yo'lovchi kiritiladi</span>}
       </div>
       <Field label="Ism va familiya" hint={name && !latinOk ? 'Faqat lotin harflari, pasportdagidek' : 'Pasportdagidek, lotin harflarida'}>
         {(id) => (
@@ -288,7 +288,7 @@ function AddPassenger({ bookingId, index, left, onAdded }: { bookingId: number; 
         )}
       </Field>
       <div className="flex flex-col gap-1.5">
-        <span id="gender-label" className="text-[13px] font-bold text-ink-2">
+        <span id="gender-label" className="text-[14px] font-bold text-ink-2">
           Jinsi
         </span>
         <div role="radiogroup" aria-labelledby="gender-label" className="grid grid-cols-2 gap-1 rounded-input border border-line bg-surface p-1">
@@ -299,7 +299,7 @@ function AddPassenger({ bookingId, index, left, onAdded }: { bookingId: number; 
               role="radio"
               aria-checked={gender === g}
               onClick={() => setGender(g)}
-              className={cn('h-9 rounded-chip text-sm font-bold transition', gender === g ? 'bg-primary text-white' : 'text-ink-2')}
+              className={cn('h-9 rounded-chip text-[15px] font-bold transition', gender === g ? 'bg-primary text-white' : 'text-ink-2')}
             >
               {g === 'male' ? 'Erkak' : 'Ayol'}
             </button>
@@ -307,7 +307,7 @@ function AddPassenger({ bookingId, index, left, onAdded }: { bookingId: number; 
         </div>
       </div>
       {error && (
-        <p role="alert" className="m-0 text-[13px] font-semibold text-danger">
+        <p role="alert" className="m-0 text-[14px] font-semibold text-danger">
           {error}
         </p>
       )}

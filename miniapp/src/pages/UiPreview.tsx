@@ -19,7 +19,7 @@ export function UiPreview() {
     <div className="mx-auto flex min-h-screen max-w-[480px] flex-col">
       <header className="px-screen pb-3.5 pt-1.5">
         <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">Komponentlar</h1>
-        <p className="m-0 text-sm text-ink-muted">Dizayn bilan solishtirish uchun namuna</p>
+        <p className="m-0 text-[15px] text-ink-muted">Dizayn bilan solishtirish uchun namuna</p>
       </header>
 
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-screen pb-3.5">
@@ -32,13 +32,13 @@ export function UiPreview() {
         {/* Katalog kartasi (screens/Main.png) */}
         <Card as="article" variant="raised" padding="none">
           <div className="relative">
-            <div className="flex aspect-[350/150] items-center justify-center bg-neutral-bg text-[13px] text-ink-muted">Makka surati</div>
+            <div className="flex aspect-[350/150] items-center justify-center bg-neutral-bg text-[14px] text-ink-muted">Makka surati</div>
             <Chip tone="white" className="absolute left-3 top-3 rounded-input px-2.5 py-1.5">12 ta joy qoldi</Chip>
           </div>
           <div className="flex flex-col gap-2.5 px-4 pb-4 pt-[14px]">
             <div className="flex flex-col gap-1">
               <h2 className="m-0 text-lg font-extrabold">Standart 14 kun</h2>
-              <div className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+              <div className="flex items-center gap-1.5 text-[14px] text-ink-muted">
                 <Calendar size={16} aria-hidden />
                 <span>15–28-yanvar</span>
                 <span className="text-sand">•</span>
@@ -48,7 +48,7 @@ export function UiPreview() {
             <div className="flex items-center justify-between">
               <div className="flex items-baseline gap-1">
                 <span className="text-xl font-extrabold text-primary">{money(1450, 'USD')}</span>
-                <span className="text-[13px] text-ink-muted">/ kishi</span>
+                <span className="text-[14px] text-ink-muted">/ kishi</span>
               </div>
               <Button variant="tonal" iconRight={<ChevronRight size={16} strokeWidth={2.4} aria-hidden />}>Batafsil</Button>
             </div>
@@ -60,17 +60,17 @@ export function UiPreview() {
           <div className="flex items-start justify-between">
             <div className="flex flex-col gap-1">
               <span className="text-lg font-extrabold">Standart 14 kun</span>
-              <span className="text-[13px] text-primary-onDark">15-yanvar · Toshkent → Jidda</span>
+              <span className="text-[14px] text-primary-onDark">15-yanvar · Toshkent → Jidda</span>
             </div>
             <div className="flex flex-col items-center rounded-input bg-sand px-2.5 py-2 text-sand-on">
               <span className="text-xl font-extrabold leading-none">31</span>
-              <span className="text-[11px] font-bold">kun qoldi</span>
+              <span className="text-[12px] font-bold">kun qoldi</span>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <HeroTile><div className="text-xs text-primary-onDark">Naqd</div><div className="font-extrabold">$1 800</div></HeroTile>
-            <HeroTile><div className="text-xs text-primary-onDark">Karta</div><div className="font-extrabold">$1 600</div></HeroTile>
-            <HeroTile><div className="text-xs text-primary-onDark">O'tkazma</div><div className="font-extrabold">$800</div></HeroTile>
+            <HeroTile><div className="text-[13px] text-primary-onDark">Naqd</div><div className="font-extrabold">$1 800</div></HeroTile>
+            <HeroTile><div className="text-[13px] text-primary-onDark">Karta</div><div className="font-extrabold">$1 600</div></HeroTile>
+            <HeroTile><div className="text-[13px] text-primary-onDark">O'tkazma</div><div className="font-extrabold">$800</div></HeroTile>
           </div>
         </Card>
 
@@ -79,21 +79,21 @@ export function UiPreview() {
           <CircleAlert size={22} className="shrink-0 text-warn" aria-hidden />
           <div className="min-w-0 flex-1">
             <div className="text-[15px] font-extrabold text-warn-strong">1 ta pasportni qayta yuklang</div>
-            <div className="text-[13px] text-warn">Sardor — rasm xira chiqqan</div>
+            <div className="text-[14px] text-warn">Sardor — rasm xira chiqqan</div>
           </div>
-          <button className="h-11 rounded-input bg-warn px-3.5 text-sm font-extrabold text-white">Yuklash</button>
+          <button className="h-11 rounded-input bg-warn px-3.5 text-[15px] font-extrabold text-white">Yuklash</button>
         </div>
 
         {/* To'lov progressi (screens/Safar.png) */}
         <Card className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
             <CardTitle>To'lov</CardTitle>
-            <span className="text-[13px] text-ink-muted">Jami $4 350</span>
+            <span className="text-[14px] text-ink-muted">Jami $4 350</span>
           </div>
           <ProgressBar value={2000} max={4350} size="lg" label="To'langan: 46%" />
           <div className="grid grid-cols-2 gap-2.5">
-            <div><div className="text-xs text-ink-muted">To'langan</div><div className="text-lg font-extrabold text-primary">$2 000</div></div>
-            <div><div className="text-xs text-ink-muted">Qoldiq</div><div className="text-lg font-extrabold">$2 350</div></div>
+            <div><div className="text-[13px] text-ink-muted">To'langan</div><div className="text-lg font-extrabold text-primary">$2 000</div></div>
+            <div><div className="text-[13px] text-ink-muted">Qoldiq</div><div className="text-lg font-extrabold">$2 350</div></div>
           </div>
         </Card>
 
@@ -102,7 +102,7 @@ export function UiPreview() {
           <CardTitle>Guruhlarning to'lishi</CardTitle>
           {[['Standart · 15-yanvar', 38, 45], ['Premium · 22-yanvar', 18, 20], ['Standart · 5-fevral', 15, 45]].map(([n, v, m]) => (
             <div key={n as string} className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-[13px] font-bold">
+              <div className="flex justify-between text-[14px] font-bold">
                 <span>{n}</span>
                 <span className={(v as number) / (m as number) >= 0.85 ? 'text-warn' : 'text-primary'}>{v} / {m}</span>
               </div>

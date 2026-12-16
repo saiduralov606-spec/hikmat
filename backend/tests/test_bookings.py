@@ -338,3 +338,28 @@ async def test_public_contacts(http, session, monkeypatch):
     assert (await http.put("/settings/contacts", headers=staff_headers(director), json=bad)).status_code == 400
     bad = {**payload, "phones": ["12345"]}
     assert (await http.put("/settings/contacts", headers=staff_headers(director), json=bad)).status_code == 400
+
+
+async def test_payment_info_and_usd_rate_public(http, session):
+    director = await make_user(session, UserRole.director)
+    cashier = await make_user(session, UserRole.cashier)
+    await session.commit()
+    assert (await http.get("/public/payment-info")).json() is None  # kiritilmagan — ko'rsatilmaydi
+
+    payload = {"card_number": "8600 1234-5678 9012", "card_holder": " HIKMAT TRAVEL MCHJ ", "bank_details": "", "note": "Chekni botga yuboring"}
+    assert (await http.put("/settings/payment-info", headers=staff_headers(cashier), json=payload)).status_code == 403
+    r = await http.put("/settings/payment-info", headers=staff_headers(director), json=payload)
+    assert r.status_code == 200, r.text
+    assert r.json()["card_number"] == "8600 1234 5678 9012" and r.json()["card_holder"] == "HIKMAT TRAVEL MCHJ"
+    pub = (await http.get("/public/payment-info")).json()
+    assert pub == {"card_number": "8600 1234 5678 9012", "card_holder": "HIKMAT TRAVEL MCHJ", "bank_details": None,
+                   "note": "Chekni botga yuboring"}
+    bad = {**payload, "card_number": "1234"}
+    assert (await http.put("/settings/payment-info", headers=staff_headers(director), json=bad)).status_code == 400
+
+    # Kurs ochiq bron qoidalarida (so'mda taxminiy narx uchun)
+    assert (await http.get("/public/booking-rules")).json()["usd_rate"] is None
+    s = await http.get("/settings", headers=staff_headers(director))
+    body = {**s.json(), "usd_rate": "12800"}
+    assert (await http.put("/settings", headers=staff_headers(director), json=body)).status_code == 200
+    assert float((await http.get("/public/booking-rules")).json()["usd_rate"]) == 12800

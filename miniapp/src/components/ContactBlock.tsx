@@ -59,7 +59,7 @@ export function ContactBlock({ className }: { className?: string }) {
   return (
     <section className={cn('flex flex-col gap-3', className)} aria-labelledby="contact-title">
       <div className="flex flex-col items-center gap-1 pb-1 text-center">
-        <span className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[3px] text-sand-dark">
+        <span className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[3px] text-sand-dark">
           <span aria-hidden className="h-px w-6 bg-sand" />
           Aloqa
           <span aria-hidden className="h-px w-6 bg-sand" />
@@ -67,7 +67,7 @@ export function ContactBlock({ className }: { className?: string }) {
         <h2 id="contact-title" className="m-0 text-[22px] font-extrabold tracking-[-0.3px]">
           Biz bilan bog'laning
         </h2>
-        <p className="m-0 text-[13px] text-ink-muted">Savolingiz bo'lsa — qo'ng'iroq qiling yoki yozing</p>
+        <p className="m-0 text-[14px] text-ink-muted">Savolingiz bo'lsa — qo'ng'iroq qiling yoki yozing</p>
       </div>
 
       {/* Telefonlar: har biri alohida karta, o'ngda katta qo'ng'iroq tugmasi */}
@@ -83,7 +83,7 @@ export function ContactBlock({ className }: { className?: string }) {
             <Phone size={21} strokeWidth={2.2} className="fill-white/20" aria-hidden />
           </Tile>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.6px] text-ink-muted">{i === 0 ? 'Asosiy raqam' : "Qo'shimcha raqam"}</span>
+            <span className="whitespace-nowrap text-[12px] font-bold uppercase tracking-[0.6px] text-ink-muted">{i === 0 ? 'Asosiy raqam' : "Qo'shimcha raqam"}</span>
             <span className="whitespace-nowrap text-[18px] font-extrabold tracking-[-0.2px] text-ink">{p}</span>
           </span>
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary-dark" aria-hidden>
@@ -107,8 +107,8 @@ export function ContactBlock({ className }: { className?: string }) {
             >
               {x.tile}
               <span className="flex w-full min-w-0 flex-col items-center">
-                <span className="text-[14px] font-extrabold text-ink">{x.label}</span>
-                <span className="w-full truncate text-[12px] text-ink-muted">{x.sub}</span>
+                <span className="text-[15px] font-extrabold text-ink">{x.label}</span>
+                <span className="w-full truncate text-[13px] text-ink-muted">{x.sub}</span>
               </span>
             </button>
           ))}
@@ -121,7 +121,7 @@ export function ContactBlock({ className }: { className?: string }) {
             <MapPin size={21} strokeWidth={2.2} aria-hidden />
           </Tile>
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[12px] font-bold uppercase tracking-[0.6px] text-ink-muted">Ofis manzili</span>
+            <span className="text-[13px] font-bold uppercase tracking-[0.6px] text-ink-muted">Ofis manzili</span>
             <span className="text-[15px] font-bold text-ink">{data.address}</span>
           </span>
         </div>
@@ -130,7 +130,7 @@ export function ContactBlock({ className }: { className?: string }) {
       {data.note && (
         <div className="flex flex-col items-center gap-2 px-6 pb-1 pt-4 text-center">
           <img src="/logo.png" alt="" aria-hidden className="h-9 w-9 rounded-full object-cover opacity-90" />
-          <span className="text-[12px] font-extrabold uppercase tracking-[3px] text-primary">Hikmat Travel</span>
+          <span className="text-[13px] font-extrabold uppercase tracking-[3px] text-primary">Hikmat Travel</span>
           <p className="m-0 max-w-[300px] text-[15px] font-semibold leading-[1.45] text-ink-2">
             {data.note}{' '}
             <Heart size={15} strokeWidth={2.2} className="-mt-0.5 inline fill-sand text-sand" aria-hidden />

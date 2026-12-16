@@ -78,3 +78,8 @@ export function useApi<T>(path: string | null, initial?: T) {
 
   return { data, error, loading, reload: load }
 }
+
+/** 1 USD kursi (taxminiy so'm narxi uchun). Kiritilmagan bo'lsa null. */
+export function useUsdRate(): string | null {
+  return useApi<{ usd_rate?: string | null }>('/public/booking-rules').data?.usd_rate ?? null
+}
