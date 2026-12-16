@@ -111,8 +111,8 @@ export function CatalogPage() {
         ) : (
           items.map(({ p, groups }, i) => <PackageCard key={p.id} pkg={p} groups={groups} index={i} filtered={filter !== ALL} />)
         )}
-        {data && <ContactBlock className="mt-4" />}
         {data && <QuoteCard text={quoteOfDay()} className="mt-2" />}
+        {data && <ContactBlock className="mt-6" />}
       </main>
     </div>
   )

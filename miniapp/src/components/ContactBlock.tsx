@@ -1,4 +1,4 @@
-import { ArrowUpRight, Heart, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Heart, MapPin, MessageCircle, Phone, PhoneCall } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useApi } from '../lib/api'
 import { cn } from '../lib/cn'
@@ -18,87 +18,120 @@ export function ContactBlock({ className }: { className?: string }) {
   const phones = data.phones ?? (data.phone ? [data.phone] : [])
   const bot = data.bot_username
 
+  const socials: { key: string; tile: ReactNode; label: string; sub: string; open: () => void }[] = []
+  if (data.instagram)
+    socials.push({
+      key: 'ig',
+      tile: (
+        <Tile className="bg-gradient-to-tr from-ig-from via-ig-via to-ig-to shadow-[0_8px_18px_-8px_rgba(221,42,123,0.8)]">
+          <InstagramGlyph />
+        </Tile>
+      ),
+      label: 'Instagram',
+      sub: `@${data.instagram}`,
+      open: () => openExternal(`https://instagram.com/${data.instagram}`),
+    })
+  if (data.telegram_channel)
+    socials.push({
+      key: 'tg',
+      tile: (
+        <Tile className="bg-gradient-to-b from-tg-light to-tg shadow-[0_8px_18px_-8px_rgba(34,158,217,0.9)]">
+          <TelegramGlyph />
+        </Tile>
+      ),
+      label: 'Telegram',
+      sub: 'Kanal',
+      open: () => openTelegram(`https://t.me/${data.telegram_channel}`),
+    })
+  if (bot)
+    socials.push({
+      key: 'bot',
+      tile: (
+        <Tile className="bg-gradient-to-br from-sand to-sand-dark shadow-[0_8px_18px_-8px_rgba(169,119,63,0.9)]">
+          <MessageCircle size={22} strokeWidth={2.2} className="fill-white/20" aria-hidden />
+        </Tile>
+      ),
+      label: 'Bot',
+      sub: 'Savol yozish',
+      open: () => openTelegram(`https://t.me/${bot}`),
+    })
+
   return (
     <section className={cn('flex flex-col gap-3', className)} aria-labelledby="contact-title">
-      <div className="flex flex-col gap-0.5 px-1">
-        <h2 id="contact-title" className="m-0 text-lg font-extrabold tracking-[-0.2px]">
+      <div className="flex flex-col items-center gap-1 pb-1 text-center">
+        <span className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[3px] text-sand-dark">
+          <span aria-hidden className="h-px w-6 bg-sand" />
+          Aloqa
+          <span aria-hidden className="h-px w-6 bg-sand" />
+        </span>
+        <h2 id="contact-title" className="m-0 text-[22px] font-extrabold tracking-[-0.3px]">
           Biz bilan bog'laning
         </h2>
         <p className="m-0 text-[13px] text-ink-muted">Savolingiz bo'lsa — qo'ng'iroq qiling yoki yozing</p>
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-card-lg bg-surface shadow-card">
-        {phones.map((p, i) => (
-          <ContactRow
-            key={p}
-            href={`tel:${p.replace(/[^\d+]/g, '')}`}
-            tile={
-              <Tile className="bg-gradient-to-br from-primary to-primary-dark shadow-[0_6px_14px_-6px_rgba(42,62,18,0.7)]">
-                <Phone size={20} strokeWidth={2.2} className="fill-white/20" aria-hidden />
-              </Tile>
-            }
-            title={p}
-            subtitle={i === 0 ? 'Asosiy raqam' : "Qo'shimcha raqam"}
-            action={<span className="rounded-full bg-primary-tint px-3 py-1.5 text-[13px] font-extrabold text-primary-dark">Qo'ng'iroq</span>}
-          />
-        ))}
-        {data.instagram && (
-          <ContactRow
-            onClick={() => openExternal(`https://instagram.com/${data.instagram}`)}
-            tile={
-              <Tile className="bg-gradient-to-tr from-ig-from via-ig-via to-ig-to shadow-[0_6px_14px_-6px_rgba(221,42,123,0.7)]">
-                <InstagramGlyph />
-              </Tile>
-            }
-            title={`@${data.instagram}`}
-            subtitle="Instagram"
-          />
-        )}
-        {data.telegram_channel && (
-          <ContactRow
-            onClick={() => openTelegram(`https://t.me/${data.telegram_channel}`)}
-            tile={
-              <Tile className="bg-gradient-to-b from-tg-light to-tg shadow-[0_6px_14px_-6px_rgba(34,158,217,0.8)]">
-                <TelegramGlyph />
-              </Tile>
-            }
-            title="Telegram kanal"
-            subtitle={data.telegram_channel_title ?? `@${data.telegram_channel}`}
-          />
-        )}
-        {bot && (
-          <ContactRow
-            onClick={() => openTelegram(`https://t.me/${bot}`)}
-            tile={
-              <Tile className="bg-gradient-to-br from-sand to-sand-dark shadow-[0_6px_14px_-6px_rgba(169,119,63,0.8)]">
-                <MessageCircle size={20} strokeWidth={2.2} className="fill-white/20" aria-hidden />
-              </Tile>
-            }
-            title="Botga yozish"
-            subtitle="Savolingizni shu yerda qoldiring"
-          />
-        )}
-        {data.address && (
-          <ContactRow
-            tile={
-              <Tile className="bg-primary-tint !text-primary">
-                <MapPin size={20} strokeWidth={2.2} aria-hidden />
-              </Tile>
-            }
-            title={data.address}
-            subtitle="Ofis manzili"
-          />
-        )}
-      </div>
+      {/* Telefonlar: har biri alohida karta, o'ngda katta qo'ng'iroq tugmasi */}
+      {phones.map((p, i) => (
+        <a
+          key={p}
+          href={`tel:${p.replace(/[^\d+]/g, '')}`}
+          aria-label={`Qo'ng'iroq qilish: ${p}`}
+          onClick={() => haptic('light')}
+          className="flex items-center gap-3.5 rounded-card-lg bg-surface p-3.5 shadow-card transition-transform active:scale-[0.98]"
+        >
+          <Tile className="bg-gradient-to-br from-primary to-primary-dark shadow-[0_8px_18px_-8px_rgba(42,62,18,0.8)]">
+            <Phone size={21} strokeWidth={2.2} className="fill-white/20" aria-hidden />
+          </Tile>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.6px] text-ink-muted">{i === 0 ? 'Asosiy raqam' : "Qo'shimcha raqam"}</span>
+            <span className="whitespace-nowrap text-[18px] font-extrabold tracking-[-0.2px] text-ink">{p}</span>
+          </span>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary-dark" aria-hidden>
+            <PhoneCall size={20} strokeWidth={2.4} />
+          </span>
+        </a>
+      ))}
+
+      {/* Ijtimoiy tarmoqlar: bir qatorda plitkalar */}
+      {socials.length > 0 && (
+        <div className={cn('grid gap-3', socials.length === 1 ? 'grid-cols-1' : socials.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+          {socials.map((x) => (
+            <button
+              key={x.key}
+              type="button"
+              onClick={() => {
+                haptic('light')
+                x.open()
+              }}
+              className="flex min-w-0 flex-col items-center gap-2 rounded-card-lg bg-surface px-2 pb-3.5 pt-4 shadow-card transition-transform active:scale-[0.97]"
+            >
+              {x.tile}
+              <span className="flex w-full min-w-0 flex-col items-center">
+                <span className="text-[14px] font-extrabold text-ink">{x.label}</span>
+                <span className="w-full truncate text-[12px] text-ink-muted">{x.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {data.address && (
+        <div className="flex items-center gap-3.5 rounded-card-lg bg-surface p-3.5 shadow-card">
+          <Tile className="bg-primary-tint !text-primary">
+            <MapPin size={21} strokeWidth={2.2} aria-hidden />
+          </Tile>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-[12px] font-bold uppercase tracking-[0.6px] text-ink-muted">Ofis manzili</span>
+            <span className="text-[15px] font-bold text-ink">{data.address}</span>
+          </span>
+        </div>
+      )}
 
       {data.note && (
-        <div className="flex flex-col items-center gap-1.5 px-6 pt-2 text-center">
-          <span className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[3px] text-primary">
-            <span aria-hidden className="h-px w-5 bg-sand" />
-            Hikmat Travel
-            <span aria-hidden className="h-px w-5 bg-sand" />
-          </span>
-          <p className="m-0 text-[15px] font-semibold leading-[1.45] text-ink-2">
+        <div className="flex flex-col items-center gap-2 px-6 pb-1 pt-4 text-center">
+          <img src="/logo.png" alt="" aria-hidden className="h-9 w-9 rounded-full object-cover opacity-90" />
+          <span className="text-[12px] font-extrabold uppercase tracking-[3px] text-primary">Hikmat Travel</span>
+          <p className="m-0 max-w-[300px] text-[15px] font-semibold leading-[1.45] text-ink-2">
             {data.note}{' '}
             <Heart size={15} strokeWidth={2.2} className="-mt-0.5 inline fill-sand text-sand" aria-hidden />
           </p>
@@ -111,58 +144,12 @@ export function ContactBlock({ className }: { className?: string }) {
 /** Ikonka plitkasi: yumaloq kvadrat, gradient, ichida oq belgi. */
 function Tile({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className={cn('relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[15px] text-white', className)}>
+    <span className={cn('relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] text-white', className)}>
       {/* yuqoridan yengil yaltiroq */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
       <span className="relative">{children}</span>
     </span>
   )
-}
-
-function ContactRow(props: {
-  tile: ReactNode
-  title: string
-  subtitle: string
-  href?: string
-  onClick?: () => void
-  action?: ReactNode
-}) {
-  const body = (
-    <>
-      {props.tile}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[16px] font-extrabold tracking-[-0.1px] text-ink">{props.title}</span>
-        <span className="truncate text-[13px] text-ink-muted">{props.subtitle}</span>
-      </span>
-      {(props.href || props.onClick) &&
-        (props.action ?? (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-bg text-ink-2">
-            <ArrowUpRight size={17} strokeWidth={2.4} aria-hidden />
-          </span>
-        ))}
-    </>
-  )
-  const cls = 'flex min-h-[72px] w-full items-center gap-3.5 border-t border-line-soft px-4 py-3 text-left first:border-t-0 transition-colors'
-  if (props.href)
-    return (
-      <a href={props.href} onClick={() => haptic('light')} className={cn(cls, 'active:bg-surface-muted')}>
-        {body}
-      </a>
-    )
-  if (props.onClick)
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          haptic('light')
-          props.onClick!()
-        }}
-        className={cn(cls, 'active:bg-surface-muted')}
-      >
-        {body}
-      </button>
-    )
-  return <div className={cls}>{body}</div>
 }
 
 /** Instagram belgisi (lucide'da brend belgilari yo'q). */
