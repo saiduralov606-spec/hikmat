@@ -1,0 +1,69 @@
+"""Panelda o'zgartiriladigan sozlamalar.
+
+⚠️ Standart qiymatlar vaqtinchalik — boshliq bilan kelishiladi (rejadagi 18-bo'lim, 6 va 9-savollar).
+"""
+
+from dataclasses import asdict, dataclass
+from decimal import Decimal
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import AppSetting
+
+BOOKING_KEY = "booking"
+
+
+@dataclass(frozen=True)
+class BookingSettings:
+    hold_hours: int = 48  # joy necha soat band turadi
+    prepayment_mode: str = "percent"  # "percent" yoki "per_passenger"
+    prepayment_value: Decimal = Decimal("30")  # 30% yoki har yo'lovchiga summa
+    full_payment_days: int = 30  # to'liq to'lov ketishdan necha kun oldin
+
+    def prepayment_required(self, total_price: Decimal, passengers: int) -> Decimal:
+        if self.prepayment_mode == "per_passenger":
+            return min(self.prepayment_value * passengers, total_price)
+        return (total_price * self.prepayment_value / 100).quantize(Decimal("0.01"))
+
+
+async def get_booking_settings(session: AsyncSession) -> BookingSettings:
+    row = await session.get(AppSetting, BOOKING_KEY)
+    if row is None:
+        return BookingSettings()
+    v = row.value
+    d = BookingSettings()
+    return BookingSettings(
+        hold_hours=int(v.get("hold_hours", d.hold_hours)),
+        prepayment_mode=v.get("prepayment_mode", d.prepayment_mode),
+        prepayment_value=Decimal(str(v.get("prepayment_value", d.prepayment_value))),
+        full_payment_days=int(v.get("full_payment_days", d.full_payment_days)),
+    )
+
+
+async def save_booking_settings(session: AsyncSession, cfg: BookingSettings) -> None:
+    value = {k: (str(v) if isinstance(v, Decimal) else v) for k, v in asdict(cfg).items()}
+    row = await session.get(AppSetting, BOOKING_KEY)
+    if row is None:
+        session.add(AppSetting(key=BOOKING_KEY, value=value))
+    else:
+        row.value = value
+
+
+FINANCE_KEY = "finance"
+
+
+async def get_usd_rate(session: AsyncSession) -> Decimal | None:
+    """Kassir formasida oldindan qo'yiladigan kurs (1 USD = N so'm). Har to'lovda baribir o'zgartirsa bo'ladi."""
+    row = await session.get(AppSetting, FINANCE_KEY)
+    if row is None or not row.value.get("usd_rate"):
+        return None
+    return Decimal(str(row.value["usd_rate"]))
+
+
+async def save_usd_rate(session: AsyncSession, rate: Decimal | None) -> None:
+    value = {"usd_rate": str(rate) if rate is not None else None}
+    row = await session.get(AppSetting, FINANCE_KEY)
+    if row is None:
+        session.add(AppSetting(key=FINANCE_KEY, value=value))
+    else:
+        row.value = value

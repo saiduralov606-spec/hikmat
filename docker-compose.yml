@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Tashkent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: always
+
+  backend:
+    build: ./backend
+    # --proxy-headers: audit logga nginx emas, mijozning haqiqiy IP'si yoziladi.
+    # Port tashqariga ochilmagan, shuning uchun Docker tarmog'idagi proksiga ishonsa bo'ladi.
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips='*'"
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+    # Hujjat fayllari (pasport, rasm, viza). Zaxira nusxa bazaniki bilan birga olinadi.
+    volumes:
+      - uploads:/app/uploads
+    # Port tashqariga ochilmaydi: unga faqat nginx murojaat qiladi
+    expose:
+      - "8000"
+
+  worker:
+    build: ./backend
+    command: python -m app.worker.main
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
+  bot:
+    build: ./bot
+    env_file: .env
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+    restart: always
+
+  # Mini App va panelni beradi, /api ni backendga uzatadi, HTTPS (Let's Encrypt)
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      PANEL_DOMAIN: ${PANEL_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  pgdata:
+  uploads:

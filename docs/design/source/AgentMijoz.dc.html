@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Agent ilovasi — Mijozlarim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E5A1F;text-decoration:none}a:hover{color:#2A3E12}
+.scroll::-webkit-scrollbar{display:none}
+.srch{width:100%;height:46px;box-sizing:border-box;border:1px solid #E4DCCD;border-radius:12px;background:#FFFFFF;font:500 15px Manrope,sans-serif;color:#1E2416;padding:0 14px 0 42px;outline:none}
+.srch:focus{border-color:#3E5A1F}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F0E6; font-family: Manrope, sans-serif; color: #1E2416; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="padding: 18px 20px 10px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 800">Mijozlarim</h1>
+        <span style="font-size: 13px; color: #5C6352">Faqat siz olib kelgan mijozlar</span>
+      </div>
+      <button aria-label="Yangi mijoz qo'shish" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #3E5A1F; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </div>
+    <label style="position: relative; display: block">
+      <span style="position: absolute; left: 14px; top: 13px; display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></span>
+      <input class="srch" type="search" placeholder="Ism yoki telefon" aria-label="Mijoz qidirish">
+    </label>
+    <div class="scroll" style="display: flex; gap: 8px; overflow-x: auto">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button onClick="{{t.pick}}" style="flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 18px; font: 700 13px Manrope, sans-serif; cursor: pointer; border: {{t.border}}; background: {{t.bg}}; color: {{t.color}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <main class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{clients}}" as="c" hint-placeholder-count="4">
+      <article style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 15px; font-weight: 800">{{c.name}}</span>
+            <span style="font-size: 12px; color: #5C6352">{{c.meta}}</span>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; border-radius: 8px; padding: 4px 8px; white-space: nowrap; background: {{c.chipBg}}; color: {{c.chipColor}}">{{c.status}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px">
+            <span style="color: #3A4030">{{c.paid}}</span>
+            <span style="font-weight: 800; color: {{c.leftColor}}">{{c.left}}</span>
+          </div>
+          <div style="height: 6px; border-radius: 3px; background: #EFE8DB; overflow: hidden">
+            <div style="height: 100%; border-radius: 3px; background: #3E5A1F; width: {{c.pct}}"></div>
+          </div>
+        </div>
+        <span style="font-size: 12px; font-weight: 700; color: {{c.docColor}}">{{c.docs}}</span>
+      </article>
+    </sc-for>
+  </main>
+
+  <nav style="height: 68px; flex-shrink: 0; background: #FFFFFF; border-top: 1px solid #E4DCCD; display: flex; justify-content: space-around; align-items: center; padding-bottom: 4px">
+    <a href="AgentApp.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5C6352; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+      Asosiy
+    </a>
+    <a href="AgentMijoz.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #3E5A1F; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>
+      Mijozlarim
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5C6352; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      Komissiya
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5C6352; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      Paketlar
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { tab: 0 };
+  renderVals() {
+    const all = [
+      { name: 'Karimov Sardor', meta: 'Standart · 15-yan · 3 kishi', status: 'Hujjatlar', tone: 'warn', paid: '$2 000 / $4 350', left: '$2 350 qoldi', pct: '46%', debt: true, docs: 'Hujjat: 2 / 3 · 1 tasi rad etildi', docBad: true },
+      { name: 'Olimov Jahongir', meta: 'Standart · 15-yan · 4 kishi', status: 'Viza tayyor', tone: 'blue', paid: '$4 100 / $4 100', left: "To'liq to'langan", pct: '100%', debt: false, docs: 'Hujjat: 4 / 4', docBad: false },
+      { name: 'Nazarova Gulnora', meta: 'Premium · 22-yan · 2 kishi', status: 'Viza jarayonida', tone: 'green', paid: '$2 900 / $2 900', left: "To'liq to'langan", pct: '100%', debt: false, docs: 'Hujjat: 2 / 2', docBad: false },
+      { name: 'Rahimov Bekzod', meta: 'Standart · 15-yan · 1 kishi', status: 'Tasdiqlandi', tone: 'grey', paid: '$500 / $1 450', left: '$950 qoldi', pct: '34%', debt: true, docs: 'Hujjat: 0 / 1 · yuklanmagan', docBad: true }
+    ];
+    const T = [['Hammasi', () => true], ['Qarzdorlar', (c) => c.debt], ["Hujjati yo'q", (c) => c.docBad]];
+    const tabs = T.map(([l, f], i) => {
+      const on = this.state.tab === i;
+      return {
+        label: l + ' · ' + all.filter(f).length,
+        border: on ? 'none' : '1px solid #E4DCCD', bg: on ? '#3E5A1F' : '#FFFFFF', color: on ? '#FFFFFF' : '#1E2416',
+        pick: () => this.setState({ tab: i })
+      };
+    });
+    const tones = {
+      warn: ['#FFF6EA', '#7A4A12'], blue: ['#E3EDF7', '#1F4E79'], green: ['#E9EEDF', '#2A3E12'], grey: ['#F1ECE2', '#3A4030']
+    };
+    const clients = all.filter(T[this.state.tab][1]).map((c) => ({
+      ...c,
+      chipBg: tones[c.tone][0], chipColor: tones[c.tone][1],
+      leftColor: c.debt ? '#7A4A12' : '#2A3E12',
+      docColor: c.docBad ? '#8A2A17' : '#2A3E12'
+    }));
+    return { tabs, clients };
+  }
+}
+</script>
+</body>
+</html>

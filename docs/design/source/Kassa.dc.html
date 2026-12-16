@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Kassir ilovasi — Kassa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E5A1F;text-decoration:none}a:hover{color:#2A3E12}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F0E6; font-family: Manrope, sans-serif; color: #1E2416; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 12px; padding: 18px 20px 12px">
+    <span style="width: 42px; height: 42px; border-radius: 50%; background: #C9965A; color: #2A1A06; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">K</span>
+    <div style="display: flex; flex-direction: column; flex-grow: 1">
+      <span style="font-size: 17px; font-weight: 800">Kassa</span>
+      <span style="font-size: 13px; color: #5C6352">Kassir · 15-dekabr</span>
+    </div>
+    <img src="/_blob/4d47c7a6d7ba3a0361607082ad50d270" alt="Hikmat Travel logotipi" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover">
+  </header>
+
+  <main class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 14px">
+
+    <section style="background: #3E5A1F; color: #FFFFFF; border-radius: 20px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #DCE5CB; font-weight: 600">Bugun kassaga tushdi</span>
+        <span style="font-size: 32px; font-weight: 800; letter-spacing: -0.6px">$4 200</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="background: rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: #DCE5CB">Naqd</span>
+          <span style="font-size: 15px; font-weight: 800">$1 800</span>
+        </div>
+        <div style="background: rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: #DCE5CB">Karta</span>
+          <span style="font-size: 15px; font-weight: 800">$1 600</span>
+        </div>
+        <div style="background: rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: #DCE5CB">O'tkazma</span>
+          <span style="font-size: 15px; font-weight: 800">$800</span>
+        </div>
+      </div>
+    </section>
+
+    <a href="KassaTolov.dc.html" style="height: 54px; flex-shrink: 0; border-radius: 14px; background: #C9965A; color: #2A1A06; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1A06" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      To'lov qabul qilish
+    </a>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 800">Agentlardan tasdiq kutmoqda</h2>
+        <span style="font-size: 13px; color: #5C6352">{{pendingCount}} ta</span>
+      </div>
+      <sc-for list="{{pays}}" as="p" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: {{p.bg}}">
+          <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+            <span style="font-size: 14px; font-weight: 700">{{p.client}} · {{p.sum}}</span>
+            <span style="font-size: 12px; color: #5C6352">{{p.meta}}</span>
+          </div>
+          <sc-if value="{{p.pending}}" hint-placeholder-val="{{true}}">
+            <button onClick="{{p.ok}}" style="height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #3E5A1F; color: #FFFFFF; font: 700 13px Manrope, sans-serif; cursor: pointer; flex-shrink: 0">Pul keldi</button>
+          </sc-if>
+          <sc-if value="{{p.done}}" hint-placeholder-val="{{false}}">
+            <span style="font-size: 12px; font-weight: 700; color: #2A3E12; flex-shrink: 0">Tasdiqlandi</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 800">To'lanadigan komissiyalar</h2>
+      <span style="font-size: 13px; color: #5C6352">Direktor tasdiqlagan · dekabr</span>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Anvar T.</span><span style="font-weight: 800">$350</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Dilnoza R.</span><span style="font-weight: 800">$290</span></div>
+      <button onClick="{{payCom}}" style="height: 44px; border-radius: 12px; border: none; background: {{comBg}}; color: {{comColor}}; font: 700 14px Manrope, sans-serif; cursor: pointer">{{comLabel}}</button>
+    </section>
+  </main>
+
+  <nav style="height: 68px; flex-shrink: 0; background: #FFFFFF; border-top: 1px solid #E4DCCD; display: flex; justify-content: space-around; align-items: center; padding-bottom: 4px">
+    <a href="Kassa.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #3E5A1F; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"></rect><path d="M2 10h20M16 15h2"></path></svg>
+      Kassa
+    </a>
+    <a href="KassaTolov.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5C6352; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Qabul qilish
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5C6352; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+      Tarix
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #5C6352; min-width: 72px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C6352" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+      Hisobot
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { ok: {}, com: false };
+  renderVals() {
+    const raw = [
+      { client: 'Karimov Sardor', sum: '$1 000', meta: 'Agent: Anvar T. · naqd · 11:20' },
+      { client: "Toshmatov Ulug'bek", sum: '$1 200', meta: "Agent: Jasur M. · o'tkazma · kecha" }
+    ];
+    const pays = raw.map((p, i) => {
+      const done = !!this.state.ok[i];
+      return { ...p, pending: !done, done, bg: done ? '#E9EEDF' : '#FFF6EA', ok: () => this.setState({ ok: { ...this.state.ok, [i]: true } }) };
+    });
+    return {
+      pays,
+      pendingCount: pays.filter((p) => p.pending).length,
+      comLabel: this.state.com ? "To'landi · agentlarga xabar ketdi" : "$640 to'landi deb belgilash",
+      comBg: this.state.com ? '#E9EEDF' : '#3E5A1F',
+      comColor: this.state.com ? '#2A3E12' : '#FFFFFF',
+      payCom: () => this.setState({ com: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

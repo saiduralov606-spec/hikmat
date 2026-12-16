@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Admin panel — Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E5A1F;text-decoration:none}a:hover{color:#2A3E12}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:12px 14px;text-align:left;border-bottom:1px solid #EFE8DB;white-space:nowrap}
+.t thead th{font-size:12px;font-weight:700;color:#5C6352;background:#FBF8F2}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F6F0E6; font-family: Manrope, sans-serif; color: #1E2416; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <aside style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; background: #2A3E12; color: #E9EEDF; padding: 22px 14px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <img src="/_blob/4d47c7a6d7ba3a0361607082ad50d270" alt="Hikmat Travel logotipi" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover">
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 16px; font-weight: 800; color: #FFFFFF">Hikmat Travel</span>
+        <span style="font-size: 12px; color: #B9C6A4">Boshqaruv paneli</span>
+      </div>
+    </div>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{menu}}" as="m" hint-placeholder-count="11">
+        <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: {{m.weight}}; color: {{m.color}}; background: {{m.bg}}">
+          <span>{{m.label}}</span>
+          <sc-if value="{{m.badge}}" hint-placeholder-val="{{false}}">
+            <span style="background: #C9965A; color: #2A1A06; font-size: 11px; font-weight: 800; border-radius: 9px; padding: 2px 7px">{{m.badge}}</span>
+          </sc-if>
+        </a>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 8px 0; border-top: 1px solid rgba(255,255,255,0.12)">
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #C9965A; color: #2A1A06; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">D</span>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; font-weight: 700; color: #FFFFFF">Direktor</span>
+        <span style="font-size: 12px; color: #B9C6A4">To'liq ruxsat</span>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 36px) 40px; display: flex; flex-direction: column; gap: 22px">
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px">Dashboard</h1>
+        <span style="font-size: 14px; color: #5C6352">15-dekabr, 2026 · namuna ma'lumotlar</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <div role="group" aria-label="Davr" style="display: flex; background: #FFFFFF; border: 1px solid #E4DCCD; border-radius: 12px; padding: 4px">
+          <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+            <button onClick="{{p.pick}}" style="height: 36px; padding: 0 14px; border: none; border-radius: 9px; font: 700 13px Manrope, sans-serif; cursor: pointer; background: {{p.bg}}; color: {{p.color}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #3E5A1F; background: #FFFFFF; color: #3E5A1F; font: 700 14px Manrope, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+          Excelga yuklash
+        </button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <div style="background: #3E5A1F; color: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #DCE5CB; font-weight: 600">Tushum</span>
+        <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.5px">{{k.income}}</span>
+        <span style="font-size: 13px; color: #DCE5CB">{{k.incomeSub}}</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #5C6352; font-weight: 600">Umumiy qarzdorlik</span>
+        <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #7A4A12">$18 500</span>
+        <span style="font-size: 13px; color: #5C6352">23 ta mijoz</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #5C6352; font-weight: 600">Yangi bronlar</span>
+        <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.5px">{{k.bookings}}</span>
+        <span style="font-size: 13px; color: #5C6352">{{k.bookingsSub}}</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #5C6352; font-weight: 600">Hujjati yetishmaydi</span>
+        <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.5px">9</span>
+        <span style="font-size: 13px; color: #5C6352">mijoz · 7 tasi tekshiruvda</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <section style="flex: 2 1 460px; min-width: 0; background: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 800">Guruhlarning to'lishi</h2>
+          <a href="#" style="font-size: 13px; font-weight: 700">Barcha guruhlar</a>
+        </div>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px">
+              <span style="font-weight: 700">{{g.name}} <span style="font-weight: 500; color: #5C6352">· {{g.date}}</span></span>
+              <span style="font-weight: 700; color: {{g.tone}}">{{g.seats}}</span>
+            </div>
+            <div style="height: 10px; border-radius: 5px; background: #EFE8DB; overflow: hidden">
+              <div style="height: 100%; border-radius: 5px; width: {{g.pct}}; background: {{g.bar}}"></div>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 800">Eng yaxshi agentlar</h2>
+        <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span style="width: 34px; height: 34px; border-radius: 50%; background: #E9EEDF; color: #2A3E12; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{a.ini}}</span>
+            <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+              <span style="font-size: 14px; font-weight: 700">{{a.name}}</span>
+              <span style="font-size: 12px; color: #5C6352">{{a.sales}} ta sotuv</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end">
+              <span style="font-size: 14px; font-weight: 800">{{a.sum}}</span>
+              <span style="font-size: 12px; color: #5C6352">kom. {{a.com}}</span>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <section style="flex: 2 1 460px; min-width: 0; background: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 800">Oylik tushum</h2>
+        <div role="img" aria-label="Oxirgi 6 oy tushumi, ustunli grafik" style="display: flex; align-items: flex-end; gap: 14px; height: 180px; padding-top: 8px">
+          <sc-for list="{{months}}" as="mo" hint-placeholder-count="6">
+            <div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
+              <span style="font-size: 12px; font-weight: 700; color: #3A4030">{{mo.v}}</span>
+              <div style="width: 100%; max-width: 56px; border-radius: 8px 8px 3px 3px; height: {{mo.h}}; background: {{mo.c}}"></div>
+              <span style="font-size: 12px; color: #5C6352">{{mo.m}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 800">Bugungi vazifalar</h2>
+        <a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; background: #FFF6EA; color: #5A3509; font-size: 14px; font-weight: 700">Tasdiq kutayotgan to'lovlar <span style="font-size: 18px; font-weight: 800">3</span></a>
+        <a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; background: #F6F0E6; color: #1E2416; font-size: 14px; font-weight: 700">Tekshirilmagan hujjatlar <span style="font-size: 18px; font-weight: 800">7</span></a>
+        <a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; background: #F6F0E6; color: #1E2416; font-size: 14px; font-weight: 700">Muddati tugayotgan bronlar <span style="font-size: 18px; font-weight: 800">2</span></a>
+        <a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; background: #F6F0E6; color: #1E2416; font-size: 14px; font-weight: 700">Yangi arizalar <span style="font-size: 18px; font-weight: 800">4</span></a>
+      </section>
+    </div>
+
+    <section style="background: #FFFFFF; border-radius: 18px; padding: 20px 0 8px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 0 20px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 800">Qarzdorlar</h2>
+        <a href="#" style="font-size: 13px; font-weight: 700">Barchasi (23)</a>
+      </div>
+      <div style="overflow-x: auto">
+        <table class="t" style="min-width: 860px">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 20%">Mijoz</th>
+              <th scope="col" style="width: 18%">Guruh</th>
+              <th scope="col" style="width: 13%">Agent</th>
+              <th scope="col" style="width: 11%; text-align: right">Jami</th>
+              <th scope="col" style="width: 11%; text-align: right">To'langan</th>
+              <th scope="col" style="width: 11%; text-align: right">Qoldiq</th>
+              <th scope="col" style="width: 16%">Muddat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" style="font-weight: 700">Karimov Sardor<div style="font-size: 12px; font-weight: 500; color: #5C6352">HT-2027-0001 · 3 kishi</div></th>
+              <td>Standart · 15-yan</td>
+              <td>Anvar T.</td>
+              <td style="text-align: right">$4 350</td>
+              <td style="text-align: right">$2 000</td>
+              <td style="text-align: right; font-weight: 800; color: #7A4A12">$2 350</td>
+              <td><span style="background: #FFF6EA; color: #7A4A12; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700">25-dek · 10 kun</span></td>
+            </tr>
+            <tr>
+              <th scope="row" style="font-weight: 700">Yusupova Malika<div style="font-size: 12px; font-weight: 500; color: #5C6352">HT-2027-0007 · 2 kishi</div></th>
+              <td>Premium · 22-yan</td>
+              <td>Ofis</td>
+              <td style="text-align: right">$4 600</td>
+              <td style="text-align: right">$3 000</td>
+              <td style="text-align: right; font-weight: 800; color: #7A4A12">$1 600</td>
+              <td><span style="background: #FBE4DF; color: #8A2A17; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700">17-dek · 2 kun</span></td>
+            </tr>
+            <tr>
+              <th scope="row" style="font-weight: 700">Rahimov Bekzod<div style="font-size: 12px; font-weight: 500; color: #5C6352">HT-2027-0012 · 1 kishi</div></th>
+              <td>Standart · 15-yan</td>
+              <td>Dilnoza R.</td>
+              <td style="text-align: right">$1 450</td>
+              <td style="text-align: right">$500</td>
+              <td style="text-align: right; font-weight: 800; color: #7A4A12">$950</td>
+              <td><span style="background: #FFF6EA; color: #7A4A12; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700">28-dek · 13 kun</span></td>
+            </tr>
+            <tr>
+              <th scope="row" style="font-weight: 700">Toshmatov Ulug'bek<div style="font-size: 12px; font-weight: 500; color: #5C6352">HT-2027-0015 · 4 kishi</div></th>
+              <td>Standart · 5-fev</td>
+              <td>Jasur M.</td>
+              <td style="text-align: right">$5 800</td>
+              <td style="text-align: right">$1 200</td>
+              <td style="text-align: right; font-weight: 800; color: #7A4A12">$4 600</td>
+              <td><span style="background: #EFE8DB; color: #3A4030; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700">10-yan · 26 kun</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  state = { period: 1 };
+  renderVals() {
+    const P = ['Bugun', 'Shu oy', 'Shu yil'];
+    const K = [
+      { income: '$4 200', incomeSub: '5 ta to‘lov', bookings: '6', bookingsSub: 'bugun' },
+      { income: '$48 200', incomeSub: '64 ta to‘lov', bookings: '41', bookingsSub: 'shu oyda' },
+      { income: '$512 900', incomeSub: '702 ta to‘lov', bookings: '386', bookingsSub: 'shu yilda' }
+    ];
+    const periods = P.map((label, i) => {
+      const on = this.state.period === i;
+      return { label, bg: on ? '#3E5A1F' : 'transparent', color: on ? '#FFFFFF' : '#3A4030', pick: () => this.setState({ period: i }) };
+    });
+    const menuRaw = [['Dashboard'], ['Paketlar'], ['Guruhlar'], ['Mijozlar'], ['Bronlar'], ["To'lovlar", '3'], ['Hujjatlar', '7'], ['Agentlar'], ['Rassilka'], ['Hisobotlar'], ['Sozlamalar']];
+    const menu = menuRaw.map(([label, badge], i) => ({
+      label, badge: badge || false,
+      bg: i === 0 ? 'rgba(255,255,255,0.12)' : 'transparent',
+      color: i === 0 ? '#FFFFFF' : '#D3DCC3',
+      weight: i === 0 ? 800 : 600
+    }));
+    const groupsRaw = [
+      ['Standart 14 kun', '15-yanvar', 38, 45],
+      ['Premium 10 kun', '22-yanvar', 18, 20],
+      ['Standart 14 kun', '5-fevral', 15, 45],
+      ['Ramazon 15 kun', '1-mart', 52, 60]
+    ];
+    const groups = groupsRaw.map(([name, date, r, t]) => {
+      const p = r / t;
+      return {
+        name, date, seats: r + ' / ' + t + ' joy', pct: Math.round(p * 100) + '%',
+        bar: p >= 0.85 ? '#C9965A' : '#3E5A1F', tone: p >= 0.85 ? '#7A4A12' : '#2A3E12'
+      };
+    });
+    const agents = [
+      { ini: 'AT', name: 'Anvar T.', sales: 14, sum: '$19 800', com: '$990' },
+      { ini: 'DR', name: 'Dilnoza R.', sales: 11, sum: '$15 400', com: '$770' },
+      { ini: 'JM', name: 'Jasur M.', sales: 8, sum: '$11 600', com: '$580' },
+      { ini: 'OF', name: 'Ofis', sales: 8, sum: '$12 100', com: '—' }
+    ];
+    const mv = [['Iyul', 22], ['Avg', 31], ['Sen', 27], ['Okt', 39], ['Noy', 44], ['Dek', 48]];
+    const months = mv.map(([m, v], i) => ({ m, v: '$' + v + 'k', h: Math.round(v / 48 * 130) + 'px', c: i === mv.length - 1 ? '#3E5A1F' : '#C9D4B4' }));
+    return { periods, k: K[this.state.period], menu, groups, agents, months };
+  }
+}
+</script>
+</body>
+</html>

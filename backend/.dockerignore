@@ -1,0 +1,9 @@
+.venv
+.pgdata
+__pycache__
+.pytest_cache
+tests
+*.pyc
+.env
+.ruff_cache
+uploads

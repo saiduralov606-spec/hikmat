@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Paket sahifasi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E5A1F;text-decoration:none}a:hover{color:#2A3E12}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F0E6; font-family: Manrope, sans-serif; color: #1E2416; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <div class="scroll" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column">
+    <div style="position: relative; flex-shrink: 0">
+      <div data-picture-slot style="width: 100%; height: 230px; background: #E7DCC8; color: #7A6A4E; display: flex; align-items: center; justify-content: center; font-size: 13px">Makka surati</div>
+      <a href="Main.dc.html" aria-label="Orqaga" style="position: absolute; top: 14px; left: 16px; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(30,36,22,0.15)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2416" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+    </div>
+
+    <div style="margin-top: -24px; position: relative; background: #F6F0E6; border-radius: 24px 24px 0 0; padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 22px">
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px">Standart 14 kun</h1>
+        <p style="margin: 0; font-size: 14px; color: #5C6352; line-height: 1.45">Makkada 9 kecha, Madinada 4 kecha. Toshkentdan to'g'ridan-to'g'ri reys.</p>
+        <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 4px">
+          <span style="font-size: 26px; font-weight: 800; color: #3E5A1F">$1 450</span>
+          <span style="font-size: 14px; color: #5C6352">/ bir kishi uchun</span>
+        </div>
+      </div>
+
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 800">Ketish sanasini tanlang</h2>
+        <sc-for list="{{dates}}" as="d" hint-placeholder-count="3">
+          <button onClick="{{d.pick}}" disabled="{{d.full}}" style="width: 100%; min-height: 60px; box-sizing: border-box; padding: 10px 16px; border-radius: 14px; border: {{d.border}}; background: {{d.bg}}; display: flex; align-items: center; justify-content: space-between; font-family: Manrope, sans-serif; color: {{d.color}}; cursor: {{d.cursor}}; text-align: left">
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">{{d.label}}</span>
+              <span style="font-size: 13px; color: #5C6352">{{d.sub}}</span>
+            </div>
+            <span style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; border: {{d.dot}}; background: #FFFFFF"></span>
+          </button>
+        </sc-for>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 800">Narxga kiradi</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; background: #FFFFFF; border-radius: 16px; padding: 14px 16px">
+          <sc-for list="{{includes}}" as="inc" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+              <span style="width: 22px; height: 22px; border-radius: 50%; background: #E9EEDF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3E5A1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+              </span>
+              <span>{{inc}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 800">Mehmonxonalar</h2>
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EFE8DB">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; color: #5C6352">Makka · 9 kecha</span>
+              <span style="font-size: 15px; font-weight: 700">[Mehmonxona nomi]</span>
+            </div>
+            <span style="font-size: 13px; color: #3E5A1F; font-weight: 700">[masofa] Haramgacha</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; color: #5C6352">Madina · 4 kecha</span>
+              <span style="font-size: 15px; font-weight: 700">[Mehmonxona nomi]</span>
+            </div>
+            <span style="font-size: 13px; color: #3E5A1F; font-weight: 700">[masofa] Masjidgacha</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div style="flex-shrink: 0; padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #E4DCCD">
+    <a href="Bron.dc.html" style="height: 52px; border-radius: 14px; background: #3E5A1F; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center">Bron qilish · {{pickedLabel}}</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { picked: 0 };
+  renderVals() {
+    const raw = [
+      { label: '15-yanvar – 28-yanvar', short: '15-yanvar', sub: '12 ta joy qoldi', full: false },
+      { label: '5-fevral – 18-fevral', short: '5-fevral', sub: '30 ta joy bor', full: false },
+      { label: '1-mart – 14-mart', short: '1-mart', sub: "Joy qolmadi", full: true }
+    ];
+    const dates = raw.map((d, i) => {
+      const on = this.state.picked === i;
+      const border = on ? '2px solid #3E5A1F' : '1px solid #E4DCCD';
+      const bg = d.full ? '#F1ECE2' : '#FFFFFF';
+      return {
+        ...d,
+        pick: () => { if (!d.full) this.setState({ picked: i }); },
+        border: border,
+        bg: bg,
+        color: d.full ? '#8A8F80' : '#1E2416',
+        cursor: d.full ? 'not-allowed' : 'pointer',
+        dot: on ? '6px solid #3E5A1F' : '2px solid #C9C2B2'
+      };
+    });
+    return {
+      dates,
+      pickedLabel: raw[this.state.picked].short,
+      includes: ['Umra vizasi', 'Aviachipta', 'Mehmonxona', 'Transfer', 'Ovqatlanish', 'Ziyoratlar']
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Kassir ilovasi — To'lov qabul qilish</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E5A1F;text-decoration:none}a:hover{color:#2A3E12}
+.scroll::-webkit-scrollbar{display:none}
+.f input{width:100%;height:48px;box-sizing:border-box;border:1px solid #E4DCCD;border-radius:12px;background:#FFFFFF;font:600 16px Manrope,sans-serif;color:#1E2416;padding:0 14px;outline:none}
+.f input:focus{border-color:#3E5A1F}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F0E6; font-family: Manrope, sans-serif; color: #1E2416; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px">
+    <a href="Kassa.dc.html" aria-label="Orqaga" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E4DCCD; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2416" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 800">To'lov qabul qilish</h1>
+  </header>
+
+  <main class="scroll f" style="flex-grow: 1; overflow-y: auto; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #3A4030">Mijoz</span>
+      <div style="background: #FFFFFF; border: 2px solid #3E5A1F; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 800">Karimov Sardor</span>
+          <span style="font-size: 12px; color: #5C6352">HT-2027-0001 · Standart · 15-yan</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end">
+          <span style="font-size: 12px; color: #5C6352">Qoldiq</span>
+          <span style="font-size: 15px; font-weight: 800; color: #7A4A12">$2 350</span>
+        </div>
+      </div>
+      <button style="align-self: flex-start; height: 32px; padding: 0; border: none; background: none; color: #3E5A1F; font: 700 13px Manrope, sans-serif; cursor: pointer">Boshqa mijozni tanlash</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="amt" style="font-size: 13px; font-weight: 700; color: #3A4030">Summa</label>
+      <div style="display: flex; gap: 8px">
+        <input id="amt" type="text" inputmode="decimal" defaultValue="1 000" style="flex-grow: 1">
+        <div role="group" aria-label="Valyuta" style="display: flex; background: #FFFFFF; border: 1px solid #E4DCCD; border-radius: 12px; padding: 4px; flex-shrink: 0">
+          <sc-for list="{{curs}}" as="c" hint-placeholder-count="2">
+            <button onClick="{{c.pick}}" style="width: 52px; height: 38px; border: none; border-radius: 9px; font: 800 13px Manrope, sans-serif; cursor: pointer; background: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{isUzs}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px">
+          <label for="rate" style="font-size: 13px; color: #3A4030; white-space: nowrap">1 $ =</label>
+          <input id="rate" type="text" inputmode="decimal" placeholder="bugungi kurs" style="height: 42px; font-size: 14px">
+          <span style="font-size: 13px; color: #3A4030">so'm</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #3A4030">To'lov usuli</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{methods}}" as="m" hint-placeholder-count="3">
+          <button onClick="{{m.pick}}" style="height: 46px; border-radius: 12px; font: 700 14px Manrope, sans-serif; cursor: pointer; border: {{m.border}}; background: {{m.bg}}; color: {{m.color}}">{{m.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <button style="height: 76px; border-radius: 14px; border: 2px dashed #C9C2B2; background: #FBF8F2; color: #3A4030; font: 700 14px Manrope, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E5A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      Chek rasmini olish
+    </button>
+
+    <div style="background: #E9EEDF; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #3A4030">Hozirgi qoldiq</span><span style="font-weight: 700">$2 350</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #3A4030">Shu to'lov</span><span style="font-weight: 700">− $1 000</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px; padding-top: 8px; border-top: 1px solid #CBD6B8"><span style="font-weight: 700">Yangi qoldiq</span><span style="font-weight: 800; color: #2A3E12">$1 350</span></div>
+    </div>
+  </main>
+
+  <div style="flex-shrink: 0; padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #E4DCCD; display: flex; flex-direction: column; gap: 6px">
+    <a href="Kassa.dc.html" style="height: 52px; border-radius: 14px; background: #3E5A1F; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center">Saqlash</a>
+    <span style="font-size: 12px; color: #5C6352; text-align: center">Mijozga bot orqali chek va qoldiq haqida xabar boradi</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { cur: 0, method: 0 };
+  renderVals() {
+    const curs = ['USD', "UZS"].map((label, i) => {
+      const on = this.state.cur === i;
+      return { label: i === 0 ? '$' : "so'm", bg: on ? '#3E5A1F' : 'transparent', color: on ? '#FFFFFF' : '#3A4030', pick: () => this.setState({ cur: i }) };
+    });
+    const methods = ['Naqd', 'Karta', "O'tkazma"].map((label, i) => {
+      const on = this.state.method === i;
+      return {
+        label,
+        border: on ? '2px solid #3E5A1F' : '1px solid #E4DCCD',
+        bg: on ? '#E9EEDF' : '#FFFFFF',
+        color: on ? '#2A3E12' : '#1E2416',
+        pick: () => this.setState({ method: i })
+      };
+    });
+    return { curs, methods, isUzs: this.state.cur === 1 };
+  }
+}
+</script>
+</body>
+</html>

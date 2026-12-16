@@ -1,0 +1,5 @@
+# Serverda ishlaydigan fayllar Windows'da ham LF bilan saqlansin
+*.sh text eol=lf
+*.template text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf

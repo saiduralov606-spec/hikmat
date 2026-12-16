@@ -1,0 +1,136 @@
+# CI: har bir push va pull request'da testlar, lint va build.
+# CD: main ga push bo'lganda (hamma tekshiruv o'tsa) kod serverga yuboriladi va qayta ishga tushiriladi.
+#
+# GitHub -> Settings -> Secrets and variables -> Actions da kerak:
+#   DEPLOY_HOST         server IP (masalan 13.51.72.133)
+#   DEPLOY_USER         ubuntu
+#   DEPLOY_SSH_KEY      deploy kalitining maxfiy qismi (butun fayl)
+#   DEPLOY_KNOWN_HOSTS  server host kaliti (ssh-keyscan natijasi)
+#   PANEL_URL           https://panel.... (deploydan keyingi tekshiruv uchun)
+# Serverdagi .env GitHub'ga tushmaydi: u faqat serverda (~/hikmat/.env) turadi.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend testlari
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      # Testlar pgserver orqali vaqtinchalik haqiqiy PostgreSQL'da ishlaydi
+      - run: python -m pytest -q
+
+  bot:
+    name: Bot testlari
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: bot/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  frontend:
+    name: ${{ matrix.app }} build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [miniapp, panel]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - if: matrix.app == 'panel'
+        run: npm run lint
+      - run: npm run build
+
+  docker:
+    name: Docker image'lar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose config -q
+      - run: docker compose build
+
+  deploy:
+    name: Serverga deploy
+    needs: [backend, bot, frontend, docker]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH kalitini sozlash
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Kodni serverga yuborish
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        # .env va certbot/ serverda qoladi: --delete ularga tegmaydi (exclude qilingan)
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            --exclude '.git/' --exclude '.github/' --exclude '.env' --exclude 'certbot/' \
+            --exclude 'node_modules/' --exclude 'dist/' --exclude '.venv/' --exclude '__pycache__/' \
+            --exclude 'docs/design/' \
+            ./ "$TARGET:hikmat/"
+
+      - name: Qayta ishga tushirish (zaxira -> build -> migratsiya -> tekshiruv)
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$TARGET" 'sh hikmat/deploy/deploy.sh'
+
+      - name: Tashqaridan tekshirish
+        env:
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+        run: |
+          [ -n "$PANEL_URL" ] || { echo "PANEL_URL secret yo'q, tekshiruv o'tkazib yuborildi"; exit 0; }
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PANEL_URL/api/health"

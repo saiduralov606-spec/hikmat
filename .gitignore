@@ -1,0 +1,31 @@
+# Kalitlar va sozlamalar — hech qachon Git'ga tushmasin
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Lokal ma'lumotlar
+pgdata/
+backend/.pgdata/
+backend/.pgdata-test/
+uploads/
+*.log
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,180 @@
+import { CalendarDays, ChevronRight, MessageSquare } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { buttonClass } from '../components/Button'
+import { Card } from '../components/Card'
+import { Chip, FilterChip, type ChipTone } from '../components/Chip'
+import { Photo } from '../components/Photo'
+import { EmptyState, ErrorState, Skeleton } from '../components/States'
+import { useApi } from '../lib/api'
+import { dateRange, isRamadan, monthName, money } from '../lib/format'
+import { bookable, nearestGroup, nightsText, packagePrice } from '../lib/packages'
+import { haptic } from '../lib/telegram'
+import type { PublicGroup, PublicPackage } from '../lib/types'
+
+/** Paketlar katalogi — docs/design/screens/Main.png */
+
+type Filter = { key: string; label: string; match: (g: PublicGroup) => boolean }
+
+const ALL: Filter = { key: 'all', label: 'Barchasi', match: () => true }
+
+/** Filtrlar guruhlarning ketish oylaridan yig'iladi; Ramazonga to'g'ri kelsa — "Ramazon" ham. */
+function buildFilters(packages: PublicPackage[]): Filter[] {
+  const groups = packages.flatMap((p) => p.groups)
+  const months = [...new Set(groups.map((g) => g.departure_date.slice(0, 7)))].sort()
+  const names = months.map((ym) => monthName(Number(ym.slice(5, 7))))
+  const filters = months.map((ym, i) => ({
+    key: ym,
+    // Ikki yilning bir oyi bo'lsa ("Yanvar" ikki marta) — yil qo'shiladi
+    label: names.indexOf(names[i]) !== names.lastIndexOf(names[i]) ? `${names[i]} ${ym.slice(0, 4)}` : names[i],
+    match: (g: PublicGroup) => g.departure_date.startsWith(ym),
+  }))
+  if (groups.some((g) => isRamadan(g.departure_date))) {
+    filters.push({ key: 'ramadan', label: 'Ramazon', match: (g) => isRamadan(g.departure_date) })
+  }
+  return [ALL, ...filters]
+}
+
+export function CatalogPage() {
+  const { data, error, reload } = useApi<PublicPackage[]>('/public/packages')
+  const [filterKey, setFilterKey] = useState('all')
+
+  const filters = useMemo(() => buildFilters(data ?? []), [data])
+  const filter = filters.find((f) => f.key === filterKey) ?? ALL
+
+  const items = useMemo(
+    () =>
+      (data ?? [])
+        .map((p) => ({ p, groups: p.groups.filter(filter.match) }))
+        // Oy tanlanganda shu oyda sanasi yo'q paket ko'rinmaydi
+        .filter(({ groups }) => filter === ALL || groups.length > 0),
+    [data, filter],
+  )
+
+  return (
+    <div className="mx-auto max-w-[480px]">
+      <header className="flex items-center gap-3 px-screen pb-3 pt-[18px]">
+        <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-11 w-11 rounded-full object-cover" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[17px] font-extrabold tracking-[-0.2px]">Hikmat Travel</span>
+          <span className="text-[13px] text-ink-muted">Umra ziyoratlari</span>
+        </div>
+        <Link
+          to="/help"
+          aria-label="Yordam"
+          onClick={() => haptic('light')}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-primary"
+        >
+          <MessageSquare size={20} strokeWidth={2} aria-hidden />
+        </Link>
+      </header>
+
+      <div className="flex flex-col gap-1 px-screen pb-[14px] pt-1.5">
+        <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">Assalomu alaykum!</h1>
+        <p className="m-0 text-sm text-ink-muted">Sizga mos Umra paketini tanlang</p>
+      </div>
+
+      {filters.length > 1 && (
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-screen pb-[14px]" role="group" aria-label="Oy bo'yicha saralash">
+          {filters.map((f) => (
+            <FilterChip key={f.key} active={f.key === filter.key} onClick={() => setFilterKey(f.key)}>
+              {f.label}
+            </FilterChip>
+          ))}
+        </div>
+      )}
+
+      <main className="flex flex-col gap-4 px-screen pb-4">
+        {error && !data ? (
+          <ErrorState message={error.message} onRetry={reload} />
+        ) : !data ? (
+          <>
+            <CardSkeleton />
+            <CardSkeleton />
+          </>
+        ) : items.length === 0 ? (
+          <EmptyState title="Hozircha ochiq paket yo'q">Yangi sanalar tez orada e'lon qilinadi.</EmptyState>
+        ) : (
+          items.map(({ p, groups }, i) => <PackageCard key={p.id} pkg={p} groups={groups} index={i} filtered={filter !== ALL} />)
+        )}
+      </main>
+    </div>
+  )
+}
+
+function seatsChip(g: PublicGroup): [string, ChipTone] | null {
+  if (!bookable(g)) return ['Joy qolmadi', 'muted']
+  if (g.free_seats <= 3) return [`Oxirgi ${g.free_seats} joy`, 'warn']
+  if (g.free_seats <= 15) return [`${g.free_seats} ta joy qoldi`, 'white']
+  return null
+}
+
+function PackageCard({ pkg, groups, index, filtered }: { pkg: PublicPackage; groups: PublicGroup[]; index: number; filtered: boolean }) {
+  const g = nearestGroup(groups)
+  const price = packagePrice(pkg, g)
+  const chip = g ? seatsChip(g) : null
+  const nights = nightsText(pkg)
+  // Oy tanlangan bo'lsa paket sahifasida aynan shu sana tanlangan holda ochiladi
+  const to = filtered && g ? `/packages/${pkg.id}?group=${g.id}` : `/packages/${pkg.id}`
+
+  return (
+    <Card as="article" variant="raised" padding="none">
+      <div className="relative">
+        <Photo src={pkg.photos[0]} alt={pkg.name} tone={index % 2 ? 'green' : 'sand'} className="aspect-[350/150]" />
+        {chip && (
+          <Chip tone={chip[1]} className="absolute left-3 top-3 rounded-input px-2.5 py-1.5">
+            {chip[0]}
+          </Chip>
+        )}
+      </div>
+      <div className="flex flex-col gap-2.5 px-4 pb-4 pt-[14px]">
+        <div className="flex flex-col gap-1">
+          <h2 className="m-0 text-lg font-extrabold">{pkg.name}</h2>
+          {/* Tor ekranda qator bo'laklar bo'yicha o'tadi: "•" doim kechalar bilan birga */}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <CalendarDays size={16} strokeWidth={2} aria-hidden className="shrink-0" />
+              {g ? dateRange(g.departure_date, g.return_date, true) : 'Sanalar tez orada'}
+            </span>
+            {nights && (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span aria-hidden className="text-sand">•</span>
+                {nights}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-baseline gap-1">
+            {price !== null && (
+              <>
+                <span className="text-xl font-extrabold text-primary">{money(price, pkg.currency)}</span>
+                <span className="text-[13px] text-ink-muted">/ kishi</span>
+              </>
+            )}
+          </div>
+          <Link to={to} onClick={() => haptic('light')} className={buttonClass('tonal')} aria-label={`${pkg.name} — batafsil`}>
+            Batafsil
+            <ChevronRight size={16} strokeWidth={2.4} aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function CardSkeleton() {
+  return (
+    <Card as="article" variant="raised" padding="none" aria-hidden>
+      <Skeleton className="aspect-[350/150] rounded-none" />
+      <div className="flex flex-col gap-3 px-4 pb-4 pt-[14px]">
+        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="h-4 w-3/4" />
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-11 w-28 rounded-btn" />
+        </div>
+      </div>
+    </Card>
+  )
+}

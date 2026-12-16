@@ -1,0 +1,116 @@
+# nginx rasmiy image'i ishga tushganda ${APP_DOMAIN} va ${PANEL_DOMAIN} ni .env dan qo'yadi.
+# Sertifikat bitta: /etc/letsencrypt/live/hikmat/ (ikkala domen uchun).
+
+# Docker ichki DNS: backend qayta ishga tushib IP o'zgarsa ham nginx uni topadi
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server_tokens off;
+client_max_body_size 12m;
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# HTTP: faqat Let's Encrypt tekshiruvi, qolgani HTTPS ga
+server {
+    listen 80;
+    server_name ${APP_DOMAIN} ${PANEL_DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# Mini App (mijozlar)
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${APP_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/hikmat/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hikmat/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    root /usr/share/nginx/html/miniapp;
+
+    # Mini App faqat o'z API yo'llarini ishlatadi (miniapp/vite.config.ts bilan bir xil).
+    # Panel logini, xodimlar endpointlari va /internal/* bu domendan ko'rinmaydi.
+    location ~ ^/api/(public/|auth/telegram$|auth/refresh$|me(/|$)|files/) {
+        set $backend http://backend:8000;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /api/ {
+        return 404;
+    }
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
+
+# Panel (admin va agentlar)
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${PANEL_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/hikmat/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hikmat/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options DENY always;
+
+    root /usr/share/nginx/html/panel;
+
+    # Bot -> backend ichki yo'llari faqat Docker tarmog'i ichida
+    location /api/internal/ {
+        return 404;
+    }
+
+    location /api/ {
+        set $backend http://backend:8000;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 120s;
+    }
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}

@@ -1,0 +1,16 @@
+# Faqat nginx image'i (context: .) uchun. backend/ va bot/ o'z .dockerignore'iga ega.
+.git
+.env
+.env.*
+**/.env
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+backend/.pgdata*
+docs
+certbot
+*.pem
+*.log
