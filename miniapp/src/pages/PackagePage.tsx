@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, MessageCircle, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BackAction } from '../components/BackAction'
@@ -9,8 +9,9 @@ import { EmptyState, ErrorState, Skeleton } from '../components/States'
 import { cached, useApi } from '../lib/api'
 import { cn } from '../lib/cn'
 import { dateRange, day, money, seatsText } from '../lib/format'
-import { ROOM_LABEL, ROOM_ORDER, bookable, nearestGroup, packagePrice, packageSummary } from '../lib/packages'
-import type { PublicGroup, PublicPackage } from '../lib/types'
+import { ROOM_LABEL, ROOM_ORDER, bookable, nearestGroup, packagePrice, packageSummary, priceVaries } from '../lib/packages'
+import { haptic, openTelegram } from '../lib/telegram'
+import type { Contacts, PublicGroup, PublicPackage } from '../lib/types'
 
 /** Paket sahifasi — docs/design/screens/Paket.png */
 
@@ -89,7 +90,7 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
           {price !== null && (
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-[26px] font-extrabold text-primary">{money(price, pkg.currency)}</span>
-              <span className="text-sm text-ink-muted">/ bir kishi uchun</span>
+              <span className="text-sm text-ink-muted">{priceVaries(pkg, picked) ? 'dan / bir kishi uchun' : '/ bir kishi uchun'}</span>
             </div>
           )}
         </div>
@@ -170,6 +171,7 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
             </div>
           </section>
         )}
+        <AskManager pkg={pkg} />
       </div>
 
       <MainAction
@@ -178,6 +180,49 @@ function PackageDetails({ pkg }: { pkg: PublicPackage }) {
         onClick={() => picked && navigate(`/packages/${pkg.id}/book?group=${picked.id}`)}
       />
     </div>
+  )
+}
+
+/** Bron qilishdan oldin savol: qo'ng'iroq yoki botga yozish (Umra — katta qaror, ko'pchilik avval gaplashadi). */
+function AskManager({ pkg }: { pkg: PublicPackage }) {
+  const { data } = useApi<Contacts>('/public/contacts')
+  const phone = data?.phones?.[0] ?? data?.phone
+  const bot = data?.bot_username
+  if (!phone && !bot) return null
+  return (
+    <section className="flex flex-col gap-3 rounded-card-lg bg-primary-tint p-4" aria-labelledby="ask-title">
+      <div className="flex flex-col gap-0.5">
+        <h2 id="ask-title" className="m-0 text-base font-extrabold text-primary-dark">
+          Savolingiz bormi?
+        </h2>
+        <p className="m-0 text-[13px] leading-[1.45] text-ink-2">Menejer «{pkg.name}» paketi bo'yicha hamma narsani tushuntirib beradi.</p>
+      </div>
+      <div className={cn('grid gap-2.5', phone && bot ? 'grid-cols-2' : 'grid-cols-1')}>
+        {phone && (
+          <a
+            href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+            onClick={() => haptic('light')}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-primary text-[15px] font-extrabold text-white"
+          >
+            <Phone size={18} strokeWidth={2.2} aria-hidden />
+            Qo'ng'iroq
+          </a>
+        )}
+        {bot && (
+          <button
+            type="button"
+            onClick={() => {
+              haptic('light')
+              openTelegram(`https://t.me/${bot}`)
+            }}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-surface text-[15px] font-extrabold text-primary-dark"
+          >
+            <MessageCircle size={18} strokeWidth={2.2} aria-hidden />
+            Yozish
+          </button>
+        )}
+      </div>
+    </section>
   )
 }
 

@@ -1,4 +1,4 @@
-import { CalendarDays, Loader2, Phone, Send } from 'lucide-react'
+import { CalendarDays, Loader2, Phone, Send, Users } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -11,6 +11,7 @@ import { authApi, useSession, type SessionState } from '../lib/auth'
 import { dateRange, money, phone } from '../lib/format'
 import { ROOM_LABEL, ROOM_ORDER, bookable, groupMinPrice, prepayment } from '../lib/packages'
 import { notify } from '../lib/telegram'
+import { cn } from '../lib/cn'
 import type { Booking, BookingRules, Me, PublicGroup, PublicPackage, RoomType } from '../lib/types'
 
 /** Bron formasi — docs/design/screens/Bron.png (+ xona turi tanlash, rejadagi 4.1). */
@@ -135,6 +136,7 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
   const [notes, setNotes] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [showConsent, setShowConsent] = useState(false)
+  const [consentNudge, setConsentNudge] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -159,10 +161,17 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
   const prepay = rules ? prepayment(rules, total, seats) : null
   const consentOk = !me.consent_required || agreed
   const nameOk = name.trim().length >= 2
-  const canSubmit = Boolean(room) && nameOk && consentOk && seats > 0
+  // Rozilik belgilanmagan bo'lsa ham tugma faol: bosilganda belgiga olib boradi (aks holda nega ishlamayotgani tushunarsiz)
+  const canSubmit = Boolean(room) && nameOk && seats > 0
 
   async function submit() {
     if (!canSubmit || busy) return
+    if (!consentOk) {
+      notify('warning')
+      setConsentNudge(true)
+      document.getElementById('consent')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -228,6 +237,16 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
         </section>
       )}
 
+      {room && ROOM_CAPACITY[room] > seats && (
+        <p className="m-0 -mt-1 flex gap-2 rounded-input bg-info-bg px-3 py-2.5 text-[13px] leading-[1.45] text-info">
+          <Users size={16} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden />
+          <span>
+            {ROOM_CAPACITY[room]} kishilik xonada siz bilan birga yana {ROOM_CAPACITY[room] - seats} nafar ziyoratchi joylashadi.
+            {room !== 'double' && ' Alohida yashashni xohlasangiz, kichikroq xonani tanlang.'}
+          </span>
+        </p>
+      )}
+
       <Card padding="none" className="flex items-center justify-between gap-3 rounded-btn py-2.5 pl-4 pr-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[15px] font-bold">Yo'lovchilar soni</span>
@@ -265,7 +284,14 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
       </Card>
 
       {me.consent_required && (
-        <div className="flex flex-col gap-2">
+        <div
+          id="consent"
+          className={cn(
+            'flex flex-col gap-2 rounded-input border p-3 transition-colors',
+            consentNudge && !agreed ? 'border-warn-border bg-warn-bg' : 'border-transparent',
+          )}
+        >
+          {consentNudge && !agreed && <p className="m-0 text-[13px] font-bold text-warn">Bron qilish uchun roziligingizni belgilang</p>}
           <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-[1.45] text-ink-2">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-px h-5 w-5 shrink-0 accent-primary" />
             <span>Shaxsiy ma'lumotlarimni bron uchun qayta ishlashga roziman</span>
@@ -292,6 +318,8 @@ function BookingForm({ pkg, group, rules, onConflict }: { pkg: PublicPackage; gr
     </>
   )
 }
+
+const ROOM_CAPACITY: Record<RoomType, number> = { quad: 4, triple: 3, double: 2 }
 
 function FormSkeleton() {
   return (

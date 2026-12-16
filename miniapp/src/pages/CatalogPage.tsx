@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, MessageSquare } from 'lucide-react'
+import { CalendarDays, Check, ChevronRight, MapPin, Phone } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/Button'
@@ -12,10 +12,10 @@ import { StoryLogo } from '../components/StoryLogo'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
 import { useApi } from '../lib/api'
 import { dateRange, isRamadan, monthName, money } from '../lib/format'
-import { bookable, nearestGroup, nightsText, packagePrice, pickFeatured } from '../lib/packages'
+import { bookable, haramDistance, nearestGroup, nightsText, packagePrice, pickFeatured, priceVaries } from '../lib/packages'
 import { quoteOfDay } from '../lib/quotes'
 import { haptic } from '../lib/telegram'
-import type { PublicGroup, PublicPackage } from '../lib/types'
+import type { Contacts, PublicGroup, PublicPackage } from '../lib/types'
 
 /** Paketlar katalogi — docs/design/screens/Main.png */
 
@@ -45,7 +45,8 @@ export function CatalogPage() {
   const [filterKey, setFilterKey] = useState('all')
 
   const filters = useMemo(() => buildFilters(data ?? []), [data])
-  const featured = useMemo(() => pickFeatured(data ?? [], isRamadan), [data])
+  // Paket 3 tadan kam bo'lsa karusel ro'yxatni takrorlab qo'yadi — ko'rsatilmaydi
+  const featured = useMemo(() => ((data?.length ?? 0) >= 3 ? pickFeatured(data ?? [], isRamadan) : []), [data])
   const filter = filters.find((f) => f.key === filterKey) ?? ALL
 
   const items = useMemo(
@@ -65,14 +66,7 @@ export function CatalogPage() {
           <span className="text-[23px] font-extrabold leading-tight tracking-[-0.4px]">Hikmat Travel</span>
           <span className="text-[14px] font-semibold text-sand-dark">Umra ziyoratlari</span>
         </div>
-        <Link
-          to="/help"
-          aria-label="Yordam"
-          onClick={() => haptic('light')}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-primary"
-        >
-          <MessageSquare size={20} strokeWidth={2} aria-hidden />
-        </Link>
+        <HeaderCall />
       </header>
 
       <div className="flex flex-col gap-1 px-screen pb-[14px] pt-1.5">
@@ -118,6 +112,24 @@ export function CatalogPage() {
   )
 }
 
+/** Sarlavhadagi tugma: bitta bosishda ofisga qo'ng'iroq (raqam bo'lmasa — Yordam sahifasi). */
+function HeaderCall() {
+  const { data } = useApi<Contacts>('/public/contacts')
+  const phone = data?.phones?.[0] ?? data?.phone
+  const cls = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-card active:scale-95 transition-transform'
+  if (!phone)
+    return (
+      <Link to="/help" aria-label="Yordam" onClick={() => haptic('light')} className={cls}>
+        <Phone size={19} strokeWidth={2.2} aria-hidden />
+      </Link>
+    )
+  return (
+    <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} aria-label={`Qo'ng'iroq qilish: ${phone}`} onClick={() => haptic('light')} className={cls}>
+      <Phone size={19} strokeWidth={2.2} className="fill-white/20" aria-hidden />
+    </a>
+  )
+}
+
 function seatsChip(g: PublicGroup): [string, ChipTone] | null {
   if (!bookable(g)) return ['Joy qolmadi', 'muted']
   if (g.free_seats <= 3) return [`Oxirgi ${g.free_seats} joy`, 'warn']
@@ -159,13 +171,14 @@ function PackageCard({ pkg, groups, index, filtered }: { pkg: PublicPackage; gro
               </span>
             )}
           </div>
+          <Highlights pkg={pkg} />
         </div>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-baseline gap-1">
             {price !== null && (
               <>
                 <span className="text-xl font-extrabold text-primary">{money(price, pkg.currency)}</span>
-                <span className="text-[13px] text-ink-muted">/ kishi</span>
+                <span className="text-[13px] text-ink-muted">{priceVaries(pkg, g) ? 'dan / kishi' : '/ kishi'}</span>
               </>
             )}
           </div>
@@ -176,6 +189,31 @@ function PackageCard({ pkg, groups, index, filtered }: { pkg: PublicPackage; gro
         </div>
       </div>
     </Card>
+  )
+}
+
+/** Tanlash uchun eng muhimi: Haramgacha masofa va narxga nima kiradi. */
+function Highlights({ pkg }: { pkg: PublicPackage }) {
+  const dist = haramDistance(pkg)
+  const inc = pkg.includes.slice(0, 2)
+  const more = pkg.includes.length - inc.length
+  if (!dist && inc.length === 0) return null
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {dist && (
+        <span className="inline-flex items-center gap-1 rounded-chip bg-primary-tint px-2 py-1 text-xs font-bold text-primary-dark">
+          <MapPin size={13} strokeWidth={2.4} aria-hidden />
+          {dist}
+        </span>
+      )}
+      {inc.length > 0 && (
+        <span className="inline-flex items-center gap-1 rounded-chip bg-neutral-bg px-2 py-1 text-xs font-bold text-ink-2">
+          <Check size={13} strokeWidth={2.8} className="text-primary" aria-hidden />
+          {inc.join(' · ')}
+          {more > 0 && <span className="text-ink-muted"> +{more}</span>}
+        </span>
+      )}
+    </div>
   )
 }
 

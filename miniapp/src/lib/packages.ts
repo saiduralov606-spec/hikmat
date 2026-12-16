@@ -20,6 +20,19 @@ export function groupMinPrice(g: PublicGroup): number | null {
   return prices.length ? Math.min(...prices) : null
 }
 
+/** Xona turiga qarab narx farq qiladimi ("$1 150 dan" deb yozish uchun). */
+export function priceVaries(p: PublicPackage, g?: PublicGroup): boolean {
+  const src = g ? Object.values(g.room_prices) : p.groups.flatMap((x) => Object.values(x.room_prices))
+  return new Set(src.map(Number)).size > 1
+}
+
+/** Kartochka uchun: Haramgacha masofa ("Makkah, Haramdan 400 m" -> "Haramdan 400 m"). */
+export function haramDistance(p: PublicPackage): string | null {
+  const h = p.hotel_makkah ?? ''
+  const part = h.split(',').map((x) => x.trim()).find((x) => /haram/i.test(x))
+  return part ?? null
+}
+
 export function packagePrice(p: PublicPackage, g?: PublicGroup): number | null {
   const fromGroup = g ? groupMinPrice(g) : null
   if (fromGroup !== null) return fromGroup
@@ -72,7 +85,7 @@ export function pickFeatured(
   packages: PublicPackage[],
   isRamadan: (iso: string) => boolean,
   today: Date = new Date(),
-  limit = 5,
+  limit = 3, // ro'yxatda hamma paket baribir bor — karuselda faqat eng qiziqlari
 ): Featured[] {
   const options = packages.flatMap((pkg) =>
     pkg.groups.filter(bookable).map((group) => ({ pkg, group, price: packagePrice(pkg, group) })),

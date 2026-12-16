@@ -65,7 +65,7 @@ function Header({ code }: { code?: string | null }) {
         <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.3px]">Mening safarim</h1>
         {code && <span className="text-[13px] text-ink-muted">Bron kodi: {code}</span>}
       </div>
-      <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+      <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-[52px] w-[52px] shrink-0 rounded-full object-cover shadow-card" />
     </header>
   )
 }

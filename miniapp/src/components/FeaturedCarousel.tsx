@@ -1,9 +1,9 @@
-import { ArrowRight, CalendarDays, Crown, Flame, Moon, Plane, Tag, type LucideIcon } from 'lucide-react'
+import { CalendarDays, ChevronRight, Crown, Flame, Moon, Plane, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '../lib/cn'
 import { dateRange, money } from '../lib/format'
-import { nightsText, type Featured, type FeaturedKind } from '../lib/packages'
+import { nightsText, priceVaries, type Featured, type FeaturedKind } from '../lib/packages'
 import { haptic } from '../lib/telegram'
 import { photoUrl } from './Photo'
 
@@ -98,7 +98,8 @@ function Slide({ item, index, total, single }: { item: Featured; index: number; 
   const { pkg, group, price, kind } = item
   const badge = BADGE[kind]
   const Icon = badge.icon
-  const photo = pkg.photos[0]
+  // Ro'yxatdagi kartochka bilan bir xil ko'rinmasligi uchun ikkinchi rasm (bo'lsa)
+  const photo = pkg.photos[1] ?? pkg.photos[0]
   const nights = nightsText(pkg)
 
   return (
@@ -143,14 +144,14 @@ function Slide({ item, index, total, single }: { item: Featured; index: number; 
           {price !== null ? (
             <span className="flex items-baseline gap-1">
               <span className="text-2xl font-extrabold">{money(price, pkg.currency)}</span>
-              <span className="text-[13px] text-white/75">dan</span>
+              {priceVaries(pkg, group) && <span className="text-[13px] text-white/75">dan</span>}
             </span>
           ) : (
             <span />
           )}
-          <span className="inline-flex h-10 items-center gap-1.5 rounded-btn bg-sand px-3.5 text-sm font-extrabold text-sand-on">
-            Ko'rish
-            <ArrowRight size={16} strokeWidth={2.4} aria-hidden />
+          <span className="inline-flex h-10 items-center gap-1 rounded-btn bg-surface px-3.5 text-sm font-extrabold text-primary-dark">
+            Batafsil
+            <ChevronRight size={16} strokeWidth={2.4} aria-hidden />
           </span>
         </div>
       </div>
