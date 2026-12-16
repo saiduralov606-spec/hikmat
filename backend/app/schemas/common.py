@@ -206,9 +206,14 @@ class BookingRulesOut(BaseModel):
 
 
 class ContactsOut(BaseModel):
-    phone: str | None
+    phone: str | None  # birinchi raqam (eski Mini App versiyasi uchun)
+    phones: list[str] = []
     address: str | None
     bot_username: str | None
+    instagram: str | None = None
+    telegram_channel: str | None = None
+    telegram_channel_title: str | None = None
+    note: str | None = None
 
 
 class PublicPackageOut(BaseModel):

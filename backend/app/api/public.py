@@ -17,7 +17,7 @@ from app.schemas.common import (
     StoryLikeIn,
 )
 from app.services import package_photos, story_service
-from app.services.settings_service import get_booking_settings
+from app.services.settings_service import get_booking_settings, get_contact_settings
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -94,13 +94,21 @@ async def booking_rules(session: SessionDep):
 
 
 @router.get("/contacts", response_model=ContactsOut)
-async def contacts():
-    """Mini App "Yordam" sahifasi uchun ofis telefoni, manzili va bot nomi (.env dan)."""
+async def contacts(session: SessionDep):
+    """Mini App "Yordam" sahifasidagi aloqa bloki. Direktor panelda (Sozlamalar) o'zgartiradi."""
     s = get_settings()
+    c = await get_contact_settings(session)
+    phones = [p for p in c.phones if p.strip()]
+    address = c.address.strip() or s.office_address.strip() or None
     return ContactsOut(
-        phone=s.office_phone.strip() or None,
-        address=s.office_address.strip() or None,
+        phone=phones[0] if phones else None,
+        phones=phones,
+        address=address,
         bot_username=s.bot_username.strip().lstrip("@") or None,
+        instagram=c.instagram or None,
+        telegram_channel=c.telegram_channel or None,
+        telegram_channel_title=(c.telegram_channel_title.strip() or None) if c.telegram_channel else None,
+        note=c.note.strip() or None,
     )
 
 

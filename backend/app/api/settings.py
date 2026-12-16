@@ -1,5 +1,6 @@
 """Sozlamalar (bron qoidalari, kurs) va xodimlar. O'zgartirish — faqat direktor."""
 
+import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -16,7 +17,10 @@ from app.models import User
 from app.models.enums import UserRole
 from app.services.settings_service import (
     BookingSettings,
+    ContactSettings,
     get_booking_settings,
+    get_contact_settings,
+    save_contact_settings,
     get_usd_rate,
     save_booking_settings,
     save_usd_rate,
@@ -77,6 +81,69 @@ async def update_settings(data: SettingsIn, session: SessionDep, user: Director)
           old=old, new=data.model_dump())
     await session.commit()
     return await _out(session)
+
+
+# ---------- Aloqa (Mini App "Yordam") ----------
+class ContactSettingsIO(BaseModel):
+    phones: list[str] = Field(default_factory=list, max_length=4)
+    instagram: str = Field(default="", max_length=120)
+    telegram_channel: str = Field(default="", max_length=120)
+    telegram_channel_title: str = Field(default="", max_length=64)
+    address: str = Field(default="", max_length=200)
+    note: str = Field(default="", max_length=200)
+
+
+_USERNAME = re.compile(r"^[A-Za-z0-9._]{1,32}$")
+
+
+def _username(raw: str, hosts: tuple[str, ...], label: str) -> str:
+    """'@nom', 'nom' yoki to'liq havola (instagram.com/nom, t.me/nom) — faqat nomi saqlanadi."""
+    v = raw.strip()
+    for h in hosts:
+        v = re.sub(rf"^(https?://)?(www\.)?{re.escape(h)}/", "", v, flags=re.IGNORECASE)
+    v = v.split("?")[0].strip("/").lstrip("@")
+    if v and not _USERNAME.fullmatch(v):
+        raise HTTPException(400, f"{label} nomi noto'g'ri: faqat lotin harflari, raqam, nuqta va _")
+    return v
+
+
+def _contacts_out(c: ContactSettings) -> ContactSettingsIO:
+    return ContactSettingsIO(phones=list(c.phones), instagram=c.instagram, telegram_channel=c.telegram_channel,
+                             telegram_channel_title=c.telegram_channel_title, address=c.address, note=c.note)
+
+
+@router.get("/settings/contacts", response_model=ContactSettingsIO)
+async def read_contacts(session: SessionDep, _: StaffDep):
+    return _contacts_out(await get_contact_settings(session))
+
+
+@router.put("/settings/contacts", response_model=ContactSettingsIO)
+async def update_contacts(data: ContactSettingsIO, session: SessionDep, user: Director):
+    phones = []
+    for p in data.phones:
+        if not p.strip():
+            continue
+        digits = re.sub(r"\D", "", p)
+        if not 9 <= len(digits) <= 15:
+            raise HTTPException(400, f"Telefon raqami noto'g'ri: {p}")
+        if len(digits) == 9:  # 93 655 09 23 -> +998 93 655 09 23
+            digits = "998" + digits
+        d = digits
+        phones.append(f"+{d[:3]} {d[3:5]} {d[5:8]} {d[8:10]} {d[10:]}".strip() if d.startswith("998") and len(d) == 12 else f"+{d}")
+    cfg = ContactSettings(
+        phones=tuple(phones),
+        instagram=_username(data.instagram, ("instagram.com",), "Instagram"),
+        telegram_channel=_username(data.telegram_channel, ("t.me", "telegram.me"), "Telegram kanal"),
+        telegram_channel_title=data.telegram_channel_title.strip(),
+        address=data.address.strip(),
+        note=data.note.strip(),
+    )
+    old = _contacts_out(await get_contact_settings(session)).model_dump()
+    await save_contact_settings(session, cfg)
+    audit(session, action="settings.contacts", entity="settings", entity_id=None, user_id=user.id,
+          old=old, new=_contacts_out(cfg).model_dump())
+    await session.commit()
+    return _contacts_out(cfg)
 
 
 # ---------- Xodimlar ----------

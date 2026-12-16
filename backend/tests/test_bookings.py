@@ -303,18 +303,38 @@ async def test_public_booking_rules(http, session):
     assert body["full_payment_days"] >= 0
 
 
-async def test_public_contacts(http, monkeypatch):
+async def test_public_contacts(http, session, monkeypatch):
     from app.config import get_settings
 
     s = get_settings()
-    monkeypatch.setattr(s, "office_phone", "")
     monkeypatch.setattr(s, "office_address", "  ")
     monkeypatch.setattr(s, "bot_username", "@Hikmat_test_bot")
     body = (await http.get("/public/contacts")).json()
-    assert body == {"phone": None, "address": None, "bot_username": "Hikmat_test_bot"}
+    # Standart: Hikmat Travel raqamlari va Instagram; kanal havolasi berilmagan — ko'rsatilmaydi
+    assert body["phones"] == ["+998 93 655 09 23", "+998 94 406 50 70"]
+    assert body["phone"] == "+998 93 655 09 23"
+    assert body["instagram"] == "saidmuborak"
+    assert body["telegram_channel"] is None and body["telegram_channel_title"] is None
+    assert body["bot_username"] == "Hikmat_test_bot" and body["address"] is None
+    assert body["note"]
 
-    monkeypatch.setattr(s, "office_phone", "+998 71 200 00 00")
-    monkeypatch.setattr(s, "office_address", "Toshkent")
+    director = await make_user(session, UserRole.director)
+    manager = await make_user(session, UserRole.manager)
+    await session.commit()
+    payload = {"phones": ["93 655 09 23", "", "+998 (94) 406-50-70"], "instagram": "https://www.instagram.com/hikmat.travel/",
+               "telegram_channel": "https://t.me/hikmat_news", "telegram_channel_title": "Yangiliklar",
+               "address": "Toshkent, Chilonzor", "note": "Niyatlaringiz ijobat bo'lsin."}
+    assert (await http.put("/settings/contacts", headers=staff_headers(manager), json=payload)).status_code == 403
+    r = await http.put("/settings/contacts", headers=staff_headers(director), json=payload)
+    assert r.status_code == 200, r.text
+    assert r.json()["phones"] == ["+998 93 655 09 23", "+998 94 406 50 70"]
+    assert r.json()["instagram"] == "hikmat.travel" and r.json()["telegram_channel"] == "hikmat_news"
+
     body = (await http.get("/public/contacts")).json()
-    assert body["phone"] == "+998 71 200 00 00"
-    assert body["address"] == "Toshkent"
+    assert body["telegram_channel"] == "hikmat_news" and body["telegram_channel_title"] == "Yangiliklar"
+    assert body["address"] == "Toshkent, Chilonzor"
+
+    bad = {**payload, "instagram": "yomon nom!"}
+    assert (await http.put("/settings/contacts", headers=staff_headers(director), json=bad)).status_code == 400
+    bad = {**payload, "phones": ["12345"]}
+    assert (await http.put("/settings/contacts", headers=staff_headers(director), json=bad)).status_code == 400

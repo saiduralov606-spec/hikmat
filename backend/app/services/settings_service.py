@@ -67,3 +67,44 @@ async def save_usd_rate(session: AsyncSession, rate: Decimal | None) -> None:
         session.add(AppSetting(key=FINANCE_KEY, value=value))
     else:
         row.value = value
+
+
+# ---------- Aloqa (Mini App "Yordam" sahifasi) ----------
+CONTACTS_KEY = "contacts"
+
+
+@dataclass(frozen=True)
+class ContactSettings:
+    """Mini App "Biz bilan bog'laning" bloki. Direktor panelda (Sozlamalar) o'zgartiradi."""
+
+    phones: tuple[str, ...] = ("+998 93 655 09 23", "+998 94 406 50 70")
+    instagram: str = "saidmuborak"  # @ siz
+    telegram_channel: str = ""  # kanal username'i, @ siz (bo'sh — ko'rsatilmaydi)
+    telegram_channel_title: str = "Hikmat Travel yangiliklari"
+    address: str = ""
+    note: str = "Qalbingizdagi eng go'zal niyatlar ijobat bo'lsin."
+
+
+async def get_contact_settings(session: AsyncSession) -> ContactSettings:
+    row = await session.get(AppSetting, CONTACTS_KEY)
+    d = ContactSettings()
+    if row is None:
+        return d
+    v = row.value
+    return ContactSettings(
+        phones=tuple(v.get("phones", d.phones)),
+        instagram=v.get("instagram", d.instagram),
+        telegram_channel=v.get("telegram_channel", d.telegram_channel),
+        telegram_channel_title=v.get("telegram_channel_title", d.telegram_channel_title),
+        address=v.get("address", d.address),
+        note=v.get("note", d.note),
+    )
+
+
+async def save_contact_settings(session: AsyncSession, cfg: ContactSettings) -> None:
+    value = {**asdict(cfg), "phones": list(cfg.phones)}
+    row = await session.get(AppSetting, CONTACTS_KEY)
+    if row is None:
+        session.add(AppSetting(key=CONTACTS_KEY, value=value))
+    else:
+        row.value = value

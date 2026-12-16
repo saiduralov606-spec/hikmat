@@ -45,8 +45,13 @@ export type BookingRules = {
 
 export type Contacts = {
   phone: string | null
+  phones?: string[]
   address: string | null
   bot_username: string | null
+  instagram?: string | null
+  telegram_channel?: string | null
+  telegram_channel_title?: string | null
+  note?: string | null
 }
 
 export type Booking = {

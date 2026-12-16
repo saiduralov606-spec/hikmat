@@ -11,6 +11,7 @@ export function SettingsPage() {
     <section className="page page-narrow">
       <h1 className="page-title">Sozlamalar</h1>
       <BookingRules />
+      <ContactsForm />
       <StaffList />
     </section>
   )
@@ -78,6 +79,93 @@ function BookingRules() {
       <p className="muted small">
         Bron muddati va to'liq to'lov sanasi faqat yangi bronlarga ta'sir qiladi. Oldindan to'lov qoidasi hali tasdiqlanmagan bronlarga ham qo'llanadi.
       </p>
+      <ErrorText error={err} />
+      {msg && <p className="small" role="status">✓ {msg}</p>}
+      <button className="btn btn-primary" disabled={saving}>{saving ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+    </form>
+  )
+}
+
+type ContactSettings = {
+  phones: string[]
+  instagram: string
+  telegram_channel: string
+  telegram_channel_title: string
+  address: string
+  note: string
+}
+
+/** Mini App "Yordam" sahifasidagi "Biz bilan bog'laning" bloki. */
+function ContactsForm() {
+  const { data, error } = useApi<ContactSettings>('/settings/contacts')
+  const [f, setF] = useState<ContactSettings | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (data) setF({ ...data, phones: data.phones.length ? data.phones : [''] })
+  }, [data])
+
+  if (!f) return <div className="card">{error ? <p className="form-error">{error}</p> : <p className="muted">Yuklanmoqda…</p>}</div>
+  const set = (k: keyof ContactSettings) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setSaving(true)
+    setErr(null)
+    setMsg(null)
+    try {
+      const saved = await api<ContactSettings>('/settings/contacts', { method: 'PUT', body: JSON.stringify(f) })
+      setF({ ...saved, phones: saved.phones.length ? saved.phones : [''] })
+      setMsg("Saqlandi — Mini App'da darhol ko'rinadi")
+    } catch (er) {
+      setErr(errText(er))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="card form" onSubmit={submit}>
+      <h2 className="card-title">Aloqa (Mini App → Yordam)</h2>
+      <fieldset className="plain">
+        <legend className="small muted">Telefon raqamlari (bosilganda qo'ng'iroq qilinadi)</legend>
+        {f.phones.map((p, i) => (
+          <div key={i} className="inline-row">
+            <input className="input" type="tel" inputMode="tel" value={p} placeholder="+998 93 655 09 23"
+              onChange={(e) => setF({ ...f, phones: f.phones.map((x, j) => (j === i ? e.target.value : x)) })} />
+            {f.phones.length > 1 && (
+              <button type="button" className="btn btn-danger-ghost btn-sm" onClick={() => setF({ ...f, phones: f.phones.filter((_, j) => j !== i) })}>
+                Olib tashlash
+              </button>
+            )}
+          </div>
+        ))}
+        {f.phones.length < 4 && (
+          <button type="button" className="link-btn small" onClick={() => setF({ ...f, phones: [...f.phones, ''] })}>+ Yana raqam</button>
+        )}
+      </fieldset>
+      <div className="row-2">
+        <label className="field"><span>Instagram</span>
+          <input className="input" value={f.instagram} onChange={set('instagram')} placeholder="saidmuborak yoki havola" />
+        </label>
+        <label className="field"><span>Ofis manzili (ixtiyoriy)</span>
+          <input className="input" value={f.address} onChange={set('address')} placeholder="Toshkent, ..." />
+        </label>
+      </div>
+      <div className="row-2">
+        <label className="field"><span>Telegram kanal</span>
+          <input className="input" value={f.telegram_channel} onChange={set('telegram_channel')} placeholder="https://t.me/kanal_nomi" />
+          <span className="muted small">Bo'sh qolsa Mini App'da ko'rsatilmaydi</span>
+        </label>
+        <label className="field"><span>Kanal tavsifi</span>
+          <input className="input" value={f.telegram_channel_title} onChange={set('telegram_channel_title')} maxLength={64} placeholder="Hikmat Travel yangiliklari" />
+        </label>
+      </div>
+      <label className="field"><span>Pastdagi tilak</span>
+        <input className="input" value={f.note} onChange={set('note')} maxLength={200} placeholder="Qalbingizdagi eng go'zal niyatlar ijobat bo'lsin." />
+      </label>
       <ErrorText error={err} />
       {msg && <p className="small" role="status">✓ {msg}</p>}
       <button className="btn btn-primary" disabled={saving}>{saving ? 'Saqlanmoqda…' : 'Saqlash'}</button>

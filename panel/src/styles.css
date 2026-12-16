@@ -2497,3 +2497,12 @@ fieldset.plain legend {
 .story-react + .story-react .react-icon {
   color: var(--accent);
 }
+.inline-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+.inline-row .input {
+  flex: 1;
+}

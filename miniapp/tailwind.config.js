@@ -18,6 +18,9 @@ export default {
         danger: { bg: '#FBE4DF', DEFAULT: '#8A2A17' },
         info: { bg: '#E3EDF7', DEFAULT: '#1F4E79' },
         neutral: { bg: '#F1ECE2' },
+        // Ijtimoiy tarmoqlar belgisi (taniqli bo'lishi uchun o'z ranglarida)
+        ig: { from: '#F58529', via: '#DD2A7B', to: '#8134AF' },
+        tg: '#229ED9',
         like: '#FF3B5C', // istoriyadagi ❤ (qora fon ustida yorqin bo'lishi kerak)
       },
       fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'] },
