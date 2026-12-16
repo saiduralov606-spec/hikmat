@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException
@@ -10,8 +11,10 @@ from app.core import fmt
 from app.core.permissions import SessionDep
 from app.models import Group, Package
 from app.models.enums import GroupStatus
-from app.schemas.common import BookingRulesOut, ContactsOut, PublicGroupOut, PublicPackageOut
-from app.services import package_photos
+from app.schemas.common import (
+    BookingRulesOut, ContactsOut, PublicGroupOut, PublicPackageOut, PublicStoryOut,
+)
+from app.services import package_photos, story_service
 from app.services.settings_service import get_booking_settings
 
 router = APIRouter(prefix="/public", tags=["public"])
@@ -108,5 +111,24 @@ async def package_photo(name: str):
     return FileResponse(
         path,
         media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.get("/stories", response_model=list[PublicStoryOut])
+async def stories(session: SessionDep):
+    """Mini App logotipidagi istoriyalar (faol va muddati o'tmaganlar)."""
+    return await story_service.list_active(session, datetime.now(UTC))
+
+
+@router.get("/stories/files/{name}", include_in_schema=False)
+async def story_file(name: str):
+    """Istoriya fayli (ochiq). Video uchun Range so'rovlari qo'llanadi (iOS shunisiz o'ynatmaydi)."""
+    path = story_service.path_of(name)
+    if not path.is_file():
+        raise HTTPException(404, "Fayl topilmadi")
+    return FileResponse(
+        path,
+        media_type=story_service.media_type_of(name),
         headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
     )

@@ -40,6 +40,8 @@ type WebApp = {
   BackButton: BackButton
   requestContact?(cb?: (shared: boolean) => void): void
   openLink(url: string): void
+  disableVerticalSwipes?(): void
+  enableVerticalSwipes?(): void
   openTelegramLink?(url: string): void
   HapticFeedback?: {
     impactOccurred(style: HapticStyle): void
@@ -133,4 +135,12 @@ export function openTelegram(url: string): void {
   if (w?.openTelegramLink && w.isVersionAtLeast('6.1')) w.openTelegramLink(url)
   else if (w) w.openLink(url)
   else window.open(url, '_blank', 'noopener')
+}
+
+/** Pastga surib Mini App'ni yopishni vaqtincha o'chirish (istoriya ko'rilayotganda; Bot API 7.7+). */
+export function setVerticalSwipes(enabled: boolean): void {
+  const w = webApp()
+  if (!w || !w.isVersionAtLeast('7.7')) return
+  if (enabled) w.enableVerticalSwipes?.()
+  else w.disableVerticalSwipes?.()
 }

@@ -146,3 +146,42 @@ export async function download(path: string, retry = true): Promise<void> {
 export function photoUrl(name: string): string {
   return /^https?:\/\//.test(name) ? name : `${BASE}/public/photos/${encodeURIComponent(name)}`
 }
+
+/** Istoriya fayli (rasm yoki video) manzili. */
+export function storyUrl(file: string): string {
+  return `${BASE}/public/stories/files/${encodeURIComponent(file)}`
+}
+
+/**
+ * Fayl yuklash, foizini ko'rsatib (katta video uchun). fetch yuklash foizini bermaydi — XHR ishlatiladi.
+ * Token muddati o'tgan bo'lsa bir marta yangilab qayta yuboradi.
+ */
+export function uploadWithProgress<T>(path: string, body: FormData, onProgress: (pct: number) => void, retry = true): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${BASE}${path}`)
+    if (tokens.access) xhr.setRequestHeader('Authorization', `Bearer ${tokens.access}`)
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100))
+    xhr.onerror = () => reject(new ApiError(0, "Server bilan aloqa yo'q. Internetni tekshiring"))
+    xhr.onload = async () => {
+      if (xhr.status === 401 && retry && tokens.refresh) {
+        if (await tryRefresh()) return uploadWithProgress<T>(path, body, onProgress, false).then(resolve, reject)
+        tokens.clear()
+        onUnauthorized()
+      }
+      if (xhr.status === 413) return reject(new ApiError(413, 'Fayl juda katta'))
+      if (xhr.status < 200 || xhr.status >= 300) {
+        let msg = xhr.status >= 500 ? "Serverda xatolik. Birozdan keyin qayta urinib ko'ring" : `Xatolik (${xhr.status})`
+        try {
+          const d = JSON.parse(xhr.responseText).detail
+          if (typeof d === 'string') msg = d
+        } catch {
+          /* JSON emas */
+        }
+        return reject(new ApiError(xhr.status, msg))
+      }
+      resolve(JSON.parse(xhr.responseText) as T)
+    }
+    xhr.send(body)
+  })
+}

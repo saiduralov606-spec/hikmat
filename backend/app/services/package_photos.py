@@ -44,7 +44,7 @@ def path_of(name: str) -> Path:
     return photos_dir() / name
 
 
-def _process(data: bytes) -> bytes:
+def process_image(data: bytes, max_side: int = MAX_SIDE) -> bytes:
     detected = storage.detect_type(data)
     if detected is None or detected[0] == "application/pdf":
         raise ServiceError("Faqat JPG, PNG yoki WEBP rasm yuklash mumkin")
@@ -57,7 +57,7 @@ def _process(data: bytes) -> bytes:
                 rgba = img.convert("RGBA")
                 bg.paste(rgba, mask=rgba.getchannel("A"))
                 img = bg
-            img.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
+            img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
             out = io.BytesIO()
             img.convert("RGB").save(out, "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True)
             return out.getvalue()
@@ -86,7 +86,7 @@ async def add_photo(session: AsyncSession, package: Package, data: bytes, user: 
     if len(photos) >= MAX_PHOTOS:
         raise Conflict(f"Bir paketga ko'pi bilan {MAX_PHOTOS} ta rasm")
 
-    jpeg = _process(data)
+    jpeg = process_image(data)
     name = _save(jpeg)
 
     package.photos = [*photos, name]  # yangi ro'yxat: JSONB o'zgargani SQLAlchemy'ga ko'rinadi
@@ -106,7 +106,7 @@ async def replace_photo(
     if name not in photos:
         raise NotFound("Rasm topilmadi")
     _check_size(data)
-    new_name = _save(_process(data))
+    new_name = _save(process_image(data))
     package.photos = [new_name if p == name else p for p in photos]
     audit(session, action="package.photo_replace", entity="package", entity_id=package.id,
           user_id=user.id, old={"photo": name}, new={"photo": new_name})

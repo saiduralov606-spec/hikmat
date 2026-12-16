@@ -127,3 +127,8 @@ class BroadcastStatus(StrEnum):
     sending = "sending"
     done = "done"
     failed = "failed"
+
+
+class StoryMedia(StrEnum):
+    image = "image"
+    video = "video"

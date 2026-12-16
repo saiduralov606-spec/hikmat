@@ -18,6 +18,7 @@ import { NewBookingPage } from './pages/NewBookingPage'
 import { PaymentsPage } from './pages/PaymentsPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { StoriesPage } from './pages/StoriesPage'
 
 export function App() {
   const { me, loading } = useAuth()
@@ -39,6 +40,7 @@ export function App() {
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/clients/:id" element={<ClientDetailPage />} />
         {can('/groups') && <Route path="/groups" element={<GroupsPage />} />}
+        {can('/stories') && <Route path="/stories" element={<StoriesPage />} />}
         {can('/documents') && <Route path="/documents" element={<DocumentsPage />} />}
         {can('/agents') && <Route path="/agents" element={<AgentsPage />} />}
         {can('/commissions') && <Route path="/commissions" element={<CommissionsPage />} />}

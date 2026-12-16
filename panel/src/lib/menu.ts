@@ -10,6 +10,7 @@ export const MENU: MenuItem[] = [
   { path: '/clients', label: 'Mijozlar', ready: true, roles: ['director', 'manager', 'cashier', 'agent'] },
   { path: '/payments', label: "To'lovlar", ready: true, roles: ['director', 'cashier'] },
   { path: '/groups', label: 'Paketlar va guruhlar', ready: true, roles: ['director', 'manager'] },
+  { path: '/stories', label: 'Istoriyalar', ready: true, roles: ['director', 'manager'] },
   { path: '/documents', label: 'Hujjatlar', ready: true, roles: ['director', 'manager'] },
   { path: '/agents', label: 'Agentlar', ready: true, roles: ['director'] },
   { path: '/commissions', label: 'Komissiyalar', ready: true, roles: ['director', 'cashier', 'agent'] },

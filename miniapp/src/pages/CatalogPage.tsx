@@ -6,6 +6,7 @@ import { Card } from '../components/Card'
 import { FeaturedCarousel } from '../components/FeaturedCarousel'
 import { Chip, FilterChip, type ChipTone } from '../components/Chip'
 import { Photo } from '../components/Photo'
+import { StoryLogo } from '../components/StoryLogo'
 import { EmptyState, ErrorState, Skeleton } from '../components/States'
 import { useApi } from '../lib/api'
 import { dateRange, isRamadan, monthName, money } from '../lib/format'
@@ -56,7 +57,7 @@ export function CatalogPage() {
   return (
     <div className="mx-auto max-w-[480px]">
       <header className="flex items-center gap-3 px-screen pb-3 pt-[18px]">
-        <img src="/logo.png" alt="Hikmat Travel logotipi" className="h-11 w-11 rounded-full object-cover" />
+        <StoryLogo />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-[17px] font-extrabold tracking-[-0.2px]">Hikmat Travel</span>
           <span className="text-[13px] text-ink-muted">Umra ziyoratlari</span>

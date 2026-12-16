@@ -212,3 +212,15 @@ export type Staff = {
   is_active: boolean
   locked: boolean
 }
+
+export type Story = {
+  id: number
+  media_type: 'image' | 'video'
+  file: string
+  size_bytes: number
+  caption: string | null
+  package_id: number | null
+  is_active: boolean
+  expires_at: string | null
+  created_at: string
+}

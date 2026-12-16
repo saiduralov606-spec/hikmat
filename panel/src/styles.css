@@ -2176,3 +2176,130 @@ fieldset.plain legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Istoriyalar (Mini App logotipi) */
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.story-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.story-card.is-off .story-media {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+.story-media {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  max-height: 360px;
+  background: #10151c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.story-media img,
+.story-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.story-kind {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.story-body {
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.story-caption {
+  margin: 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.story-meta {
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+}
+.story-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.story-meta dt {
+  color: var(--text-secondary);
+}
+.story-meta dd {
+  margin: 0;
+  text-align: right;
+}
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.story-pick {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.story-preview {
+  width: 140px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.story-add {
+  width: 140px;
+  aspect-ratio: 9 / 16;
+  flex-shrink: 0;
+  text-align: center;
+  padding: 0.5rem;
+}
+.story-pick-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-start;
+  min-width: 0;
+}
+.story-pick-info p {
+  margin: 0;
+}
+.upload-progress {
+  display: grid;
+  gap: 0.3rem;
+}
+.upload-progress > div {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+@media (max-width: 520px) {
+  .story-pick {
+    flex-direction: column;
+  }
+}

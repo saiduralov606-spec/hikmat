@@ -602,3 +602,32 @@ class AgentHomeOut(BaseModel):
     month_passengers: int
     month_sales: list[MoneyOut]
     month_paid: list[MoneyOut]
+
+
+# ---------- Istoriyalar ----------
+class StoryOut(ORM):
+    id: int
+    media_type: str
+    file: str
+    size_bytes: int
+    caption: str | None
+    package_id: int | None
+    is_active: bool
+    expires_at: datetime | None
+    created_at: datetime
+
+
+class StoryUpdate(BaseModel):
+    caption: str | None = None
+    package_id: int | None = None
+    is_active: bool | None = None
+    expires_hours: int | None = None
+
+
+class PublicStoryOut(ORM):
+    id: int
+    media_type: str
+    file: str
+    caption: str | None
+    package_id: int | None
+    created_at: datetime
