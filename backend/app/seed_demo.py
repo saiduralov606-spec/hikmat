@@ -24,6 +24,7 @@ from app.models.enums import (
     CommissionType,
     Currency,
     Gender,
+    GroupStatus,
     PaymentMethod,
     RoomType,
     UserRole,
@@ -59,8 +60,8 @@ async def seed() -> None:
     month_start = today.replace(day=1)
 
     async with get_sessionmaker()() as s:
-        if await s.scalar(select(func.count()).select_from(Package)):
-            sys.exit("Bazada paketlar bor — demo ma'lumot faqat bo'sh bazaga yoziladi.")
+        if await s.scalar(select(func.count()).select_from(Agent).where(Agent.referral_code == "demo1")):
+            sys.exit("Demo ma'lumot allaqachon yozilgan.")
 
         pw = hash_password(DEMO_PASSWORD)
 
@@ -87,7 +88,7 @@ async def seed() -> None:
             await s.refresh(u, ["agent"])
             agents.append(u)
 
-        packages = [
+        specs = [
             Package(name="Ekonom 10 kun", hotel_makkah="Makkah, Haramdan 900 m",
                     hotel_madinah="Madina, Haramdan 700 m", nights_makkah=5, nights_madinah=5,
                     includes=["Viza", "Aviachipta", "Transfer", "Nonushta"], currency=Currency.USD,
@@ -103,7 +104,10 @@ async def seed() -> None:
                     currency=Currency.USD,
                     room_prices={"triple": "2300", "double": "2600"}),
         ]
-        s.add_all(packages)
+        # Bazada shu nomli paket bo'lsa o'shani ishlatamiz (rasmlari va narxlari saqlanadi)
+        existing_pkgs = {p.name: p for p in (await s.execute(select(Package))).scalars()}
+        packages = [existing_pkgs.get(p.name) or p for p in specs]
+        s.add_all([p for p in packages if p.id is None])
         await s.flush()
 
         def grp(pkg: Package, days: int, seats: int, nights: int) -> Group:
@@ -112,18 +116,26 @@ async def seed() -> None:
                          return_date=dep + timedelta(days=nights), total_seats=seats,
                          flight_info="Toshkent – Jidda, Uzbekistan Airways (demo)")
 
-        groups = [
-            grp(packages[1], 12, 40, 14),
-            grp(packages[0], 26, 45, 10),
-            grp(packages[1], 47, 45, 14),
-            grp(packages[2], 61, 20, 14),
-            grp(packages[0], 82, 45, 10),
-        ]
-        s.add_all(groups)
+        # Kelajakdagi ochiq guruhlar bo'lsa, bronlar o'shalarga yoziladi
+        groups = list((await s.execute(
+            select(Group).where(Group.status == GroupStatus.open, Group.departure_date > today)
+            .order_by(Group.departure_date))).scalars())
+        if not groups:
+            groups = [
+                grp(packages[1], 12, 40, 14),
+                grp(packages[0], 26, 45, 10),
+                grp(packages[1], 47, 45, 14),
+                grp(packages[2], 61, 20, 14),
+                grp(packages[0], 82, 45, 10),
+            ]
+            s.add_all(groups)
         await s.commit()
 
         # Bronlar: ketishi yaqin guruhlar ko'proq to'lgan
-        plan = [(groups[0], 34), (groups[1], 27), (groups[2], 18), (groups[3], 9), (groups[4], 5)]
+        fill = [0.85, 0.6, 0.4, 0.45, 0.25, 0.11]
+        plan = [(g, max(0, min(round(g.total_seats * (fill[i] if i < len(fill) else 0.1)),
+                               g.total_seats) - g.reserved_seats))
+                for i, g in enumerate(groups)]
         n_bookings = 0
         for group, target in plan:
             await s.refresh(group, ["package"])
