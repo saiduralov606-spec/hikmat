@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { DEFAULT_EDIT, StoryEditor, type StoryEdit } from '../components/StoryEditor'
 import { Badge, Dialog, ErrorText } from '../components/ui'
 import { api, storyUrl, uploadWithProgress } from '../lib/api'
 import { dateTime } from '../lib/format'
@@ -11,7 +12,7 @@ import { errText, useApi } from '../lib/useApi'
  */
 
 const IMAGE_MB = 10
-const VIDEO_MB = 50
+const VIDEO_MB = 100
 const ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm'
 const EXPIRY: { hours: number; label: string }[] = [
   { hours: 24, label: '24 soat' },
@@ -122,7 +123,7 @@ export function StoriesPage() {
         })}
       </div>
 
-      <Dialog open={adding} title="Yangi istoriya" onClose={() => setAdding(false)}>
+      <Dialog wide open={adding} title="Yangi istoriya" onClose={() => setAdding(false)}>
         {adding && <StoryForm packages={packages.data ?? []} onSaved={async () => { setAdding(false); await reload() }} />}
       </Dialog>
     </section>
@@ -138,6 +139,7 @@ function StoryForm({ packages, onSaved }: { packages: Package[]; onSaved: () => 
   const [hours, setHours] = useState(24)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [edit, setEdit] = useState<StoryEdit>(DEFAULT_EDIT)
   const isVideo = file?.type.startsWith('video/') ?? false
 
   useEffect(() => {
@@ -154,6 +156,7 @@ function StoryForm({ packages, onSaved }: { packages: Package[]; onSaved: () => 
     if (!ACCEPT.split(',').includes(f.type)) return setError('Faqat rasm (JPG, PNG, WEBP) yoki video (MP4, MOV, WEBM)')
     const limit = video ? VIDEO_MB : IMAGE_MB
     if (f.size > limit * 1024 * 1024) return setError(`${video ? 'Video' : 'Rasm'} ${limit} MB dan katta`)
+    setEdit(DEFAULT_EDIT)
     setFile(f)
   }
 
@@ -165,6 +168,15 @@ function StoryForm({ packages, onSaved }: { packages: Package[]; onSaved: () => 
     if (caption.trim()) fd.append('caption', caption.trim())
     if (packageId) fd.append('package_id', packageId)
     fd.append('expires_hours', String(hours))
+    fd.append('fit', edit.fit)
+    fd.append('zoom', edit.zoom.toFixed(3))
+    fd.append('focus_x', edit.focus_x.toFixed(4))
+    fd.append('focus_y', edit.focus_y.toFixed(4))
+    if (isVideo) {
+      fd.append('trim_start', edit.trim_start.toFixed(2))
+      if (edit.trim_end !== null) fd.append('trim_end', edit.trim_end.toFixed(2))
+      fd.append('mute', String(edit.mute))
+    }
     setError(null)
     setProgress(0)
     try {
@@ -180,31 +192,29 @@ function StoryForm({ packages, onSaved }: { packages: Package[]; onSaved: () => 
 
   return (
     <form className="form" onSubmit={submit}>
-      <div className="story-pick">
-        {preview ? (
-          <div className="story-media story-preview">
-            {isVideo ? <video src={preview} muted playsInline autoPlay loop /> : <img src={preview} alt="Tanlangan fayl" />}
+      {file && preview ? (
+        <>
+          <StoryEditor url={preview} isVideo={isVideo} edit={edit} onChange={setEdit} disabled={busy} />
+          <div className="story-pick-info">
+            <span className="muted small">
+              <strong>{file.name}</strong> · {(file.size / 1024 / 1024).toFixed(1)} MB · {isVideo ? 'video' : 'rasm'}{' '}
+              <button type="button" className="link-btn small" disabled={busy} onClick={() => input.current?.click()}>Boshqasini tanlash</button>
+            </span>
           </div>
-        ) : (
+        </>
+      ) : (
+        <div className="story-pick">
           <button type="button" className="photo-add story-add" onClick={() => input.current?.click()}>
             <span aria-hidden>＋</span>
             Rasm yoki video tanlash
           </button>
-        )}
-        <div className="story-pick-info">
-          {file && (
-            <>
-              <strong className="small">{file.name}</strong>
-              <span className="muted small">{(file.size / 1024 / 1024).toFixed(1)} MB · {isVideo ? 'video' : 'rasm'}</span>
-              <button type="button" className="btn btn-sm" disabled={busy} onClick={() => input.current?.click()}>Boshqasini tanlash</button>
-            </>
-          )}
           <p className="muted small">
-            Tik (vertikal) format eng chiroyli chiqadi: <strong>1080×1920</strong> (9:16).
-            Rasm {IMAGE_MB} MB gacha, video {VIDEO_MB} MB gacha. Video uchun MP4 tavsiya etiladi — barcha telefonlarda ochiladi.
+            Istalgan o'lchamdagi rasm yoki videoni tanlang — keyingi qadamda uni telefon ekraniga (9:16) moslaysiz,
+            videoning keragini kesib olasiz. Rasm {IMAGE_MB} MB gacha, video {VIDEO_MB} MB gacha.
+            Video serverda MP4 ga o'tkaziladi va siqiladi — barcha telefonlarda ochiladi.
           </p>
         </div>
-      </div>
+      )}
       <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
 
       <label className="field"><span>Matn (ixtiyoriy)</span>
@@ -234,8 +244,8 @@ function StoryForm({ packages, onSaved }: { packages: Package[]; onSaved: () => 
       <ErrorText error={error} />
       {busy && (
         <div className="upload-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div style={{ width: `${progress}%` }} />
-          <span className="small muted">{progress! < 100 ? `Yuklanmoqda… ${progress}%` : 'Saqlanmoqda…'}</span>
+          <div className="upload-track"><div style={{ width: `${progress}%` }} /></div>
+          <span className="small muted">{progress! < 100 ? `Yuklanmoqda… ${progress}%` : isVideo ? 'Video tayyorlanmoqda (9:16, MP4)… bu 1 daqiqagacha cho\'zilishi mumkin' : 'Saqlanmoqda…'}</span>
         </div>
       )}
       <button className="btn btn-primary" disabled={busy || !file}>{busy ? 'Yuklanmoqda…' : 'Joylash'}</button>

@@ -90,9 +90,9 @@ server {
         return 404;
     }
 
-    # Istoriya videosi (MAX_STORY_VIDEO_MB=50) faqat paneldan yuklanadi
+    # Istoriya videosi (MAX_STORY_VIDEO_MB=100) faqat paneldan yuklanadi; serverda qayta kodlanadi
     location = /api/stories {
-        client_max_body_size 55m;
+        client_max_body_size 105m;
         client_body_timeout 300s;
         set $backend http://backend:8000;
         rewrite ^/api/(.*)$ /$1 break;

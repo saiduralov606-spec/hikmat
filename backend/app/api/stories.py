@@ -8,6 +8,7 @@ from app.models import Story, User
 from app.models.enums import UserRole
 from app.schemas.common import StoryOut, StoryUpdate
 from app.services import story_service
+from app.services.story_media import Edit
 
 router = APIRouter(prefix="/stories", tags=["stories"])
 
@@ -34,12 +35,22 @@ async def create_story(
     caption: Annotated[str | None, Form()] = None,
     package_id: Annotated[int | None, Form()] = None,
     expires_hours: Annotated[int, Form()] = 24,
+    # Paneldagi tahrirlash oynasi: 9:16 kadrga moslash, video kesish, ovozsiz
+    fit: Annotated[str, Form()] = "contain",
+    zoom: Annotated[float, Form()] = 1.0,
+    focus_x: Annotated[float, Form()] = 0.5,
+    focus_y: Annotated[float, Form()] = 0.5,
+    trim_start: Annotated[float, Form()] = 0.0,
+    trim_end: Annotated[float | None, Form()] = None,
+    mute: Annotated[bool, Form()] = False,
 ):
     # Limitdan bir bayt ko'p o'qiladi: katta fayl xotiraga to'liq yuklanmaydi
     data = await file.read(story_service.max_bytes() + 1)
     story = await story_service.create(
         session, data=data, caption=caption, package_id=package_id, expires_hours=expires_hours,
         user=user, now=datetime.now(UTC),
+        edit=Edit(fit=fit, zoom=zoom, focus_x=focus_x, focus_y=focus_y,  # type: ignore[arg-type]
+                  trim_start=trim_start, trim_end=trim_end, mute=mute),
     )
     await session.commit()
     return story

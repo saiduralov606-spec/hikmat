@@ -33,8 +33,9 @@ class Settings(BaseSettings):
     # Serverda O'zbekistondagi diskda turadi (rejadagi 15.2).
     storage_dir: str = "uploads"
     max_upload_mb: int = 10
-    # Istoriya videosi (Mini App). Nginx'dagi client_max_body_size bundan katta bo'lishi kerak.
-    max_story_video_mb: int = 50
+    # Istoriya videosi (Mini App) — yuklanadigan asl fayl; serverda 720p MP4 ga siqiladi.
+    # Nginx'dagi client_max_body_size bundan katta bo'lishi kerak.
+    max_story_video_mb: int = 100
     file_link_minutes: int = 5
 
     # Login urinishlari: 5 ta xatodan keyin 15 daqiqa blok

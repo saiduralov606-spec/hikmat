@@ -38,6 +38,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements*.txt
+      # Istoriya videolari testlari uchun (serverda ham backend image'ida bor)
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: pip install -r requirements-dev.txt
       # Testlar pgserver orqali vaqtinchalik haqiqiy PostgreSQL'da ishlaydi
       - run: python -m pytest -q

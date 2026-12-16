@@ -22,7 +22,7 @@ export function PaymentRecordBadge({ status }: { status: string }) {
 }
 
 /** Brauzerning o'z <dialog> elementi: Esc bilan yopiladi, fokus ichida qoladi. */
-export function Dialog(props: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog(props: { open: boolean; title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -31,7 +31,7 @@ export function Dialog(props: { open: boolean; title: string; onClose: () => voi
     if (!props.open && d.open) d.close()
   }, [props.open])
   return (
-    <dialog ref={ref} className="dialog" onClose={props.onClose}>
+    <dialog ref={ref} className={props.wide ? 'dialog dialog-wide' : 'dialog'} onClose={props.onClose}>
       <div className="dialog-head">
         <h2>{props.title}</h2>
         <button className="icon-btn" aria-label="Yopish" onClick={props.onClose}>

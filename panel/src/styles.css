@@ -2292,7 +2292,7 @@ fieldset.plain legend {
   display: grid;
   gap: 0.3rem;
 }
-.upload-progress > div {
+.upload-track > div {
   height: 8px;
   border-radius: 999px;
   background: var(--accent);
@@ -2301,5 +2301,101 @@ fieldset.plain legend {
 @media (max-width: 520px) {
   .story-pick {
     flex-direction: column;
+  }
+}
+.dialog-wide {
+  width: min(680px, calc(100vw - 2rem));
+}
+.story-editor {
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+}
+.story-frame {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0b0f14;
+  box-shadow: 0 0 0 1px var(--border), var(--shadow);
+  touch-action: none;
+  user-select: none;
+}
+.story-frame.is-draggable {
+  cursor: grab;
+}
+.story-frame.is-draggable:active {
+  cursor: grabbing;
+}
+.story-frame-fg,
+.story-frame-bg {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+}
+.story-frame-bg {
+  filter: blur(14px);
+  opacity: 0.65;
+  transform: scale(1.08);
+}
+.story-frame-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.story-frame-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  color: #e6edf5;
+  text-align: center;
+  line-height: 1.4;
+}
+.story-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.story-controls p {
+  margin: 0;
+}
+.story-controls input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.story-trim {
+  display: grid;
+  gap: 0.35rem;
+}
+.story-video-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.upload-track {
+  background: var(--meter-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  .story-editor {
+    flex-direction: column;
+    align-items: center;
+  }
+  .story-controls {
+    width: 100%;
   }
 }

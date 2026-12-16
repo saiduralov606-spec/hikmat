@@ -4,9 +4,9 @@ Istoriya bor bo'lsa, Mini App katalogidagi logotip atrofida rangli halqa chiqadi
 bosilganda istoriyalar ketma-ket ko'rsatiladi.
 
 Fayllar ochiq (`GET /public/stories/files/{nom}`), alohida papkada turadi
-(`<STORAGE_DIR>/stories/`). Rasm paket rasmlari kabi qayta ishlanadi (kichraytiriladi,
-EXIF olib tashlanadi). Video serverda qayta kodlanmaydi: turi faylning o'zidan
-tekshiriladi (MP4/MOV yoki WEBM) va o'lchami cheklanadi.
+(`<STORAGE_DIR>/stories/`). Yuklangan fayl paneldagi tahrirlash sozlamalari bo'yicha 9:16 kadrga
+moslanadi (`story_media`): rasm — 1080×1920 JPEG, video — 720×1280 H.264 MP4. Turi faylning
+o'zidan aniqlanadi, nomi yoki Content-Type ga ishonilmaydi.
 """
 
 import re
@@ -21,14 +21,13 @@ from app.config import get_settings
 from app.core.audit import audit
 from app.models import Package, Story, User
 from app.models.enums import StoryMedia
-from app.services import package_photos, storage
+from app.services import storage, story_media
+from app.services.story_media import Edit
 from app.services.errors import NotFound, ServiceError
 
 SUBDIR = "stories"
 NAME_RE = re.compile(r"^[0-9a-f]{32}\.(jpg|mp4|webm)$")
 MEDIA_TYPES = {"jpg": "image/jpeg", "mp4": "video/mp4", "webm": "video/webm"}
-# Istoriya tik (9:16) rasm: uzun tomoni 1920 px yetarli
-STORY_MAX_SIDE = 1920
 MAX_CAPTION = 300
 MAX_ACTIVE = 20
 # Panelda tanlanadigan muddatlar (soat). 0 — muddatsiz.
@@ -64,21 +63,23 @@ def max_bytes() -> int:
     return max(s.max_upload_mb, s.max_story_video_mb) * 1024 * 1024
 
 
-def _prepare(data: bytes) -> tuple[StoryMedia, bytes, str]:
-    """Fayl turini aniqlaydi va saqlashga tayyorlaydi: (tur, baytlar, kengaytma)."""
+async def _prepare(data: bytes, edit: Edit) -> tuple[StoryMedia, bytes]:
+    """Fayl turini aniqlaydi va 9:16 kadrga moslaydi: (tur, tayyor baytlar). Natija: JPEG yoki MP4."""
     s = get_settings()
     if not data:
         raise ServiceError("Fayl bo'sh")
-    if ext := _video_ext(data):
+    edit = edit.checked()
+    if _video_ext(data):
         if len(data) > s.max_story_video_mb * 1024 * 1024:
             raise ServiceError(f"Video {s.max_story_video_mb} MB dan katta")
-        return StoryMedia.video, data, ext
+        content, _ = await story_media.process_video(data, edit)
+        return StoryMedia.video, content
     detected = storage.detect_type(data)
     if detected is None or detected[0] == "application/pdf":
         raise ServiceError("Faqat rasm (JPG, PNG, WEBP) yoki video (MP4, MOV, WEBM) yuklash mumkin")
     if len(data) > s.max_upload_mb * 1024 * 1024:
         raise ServiceError(f"Rasm {s.max_upload_mb} MB dan katta")
-    return StoryMedia.image, package_photos.process_image(data, STORY_MAX_SIDE), "jpg"
+    return StoryMedia.image, story_media.process_image(data, edit)
 
 
 def _expires(hours: int, now: datetime) -> datetime | None:
@@ -105,14 +106,14 @@ def active_filter(now: datetime):
 
 async def create(
     session: AsyncSession, *, data: bytes, caption: str | None, package_id: int | None,
-    expires_hours: int, user: User, now: datetime,
+    expires_hours: int, user: User, now: datetime, edit: Edit | None = None,
 ) -> Story:
     caption = _caption(caption)
     expires_at = _expires(expires_hours, now)
     await _check_package(session, package_id)
-    media, content, ext = _prepare(data)
+    media, content = await _prepare(data, edit or Edit())
 
-    name = f"{secrets.token_hex(16)}.{ext}"
+    name = f"{secrets.token_hex(16)}.{'mp4' if media == StoryMedia.video else 'jpg'}"
     folder = stories_dir()
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(content)

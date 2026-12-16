@@ -1,15 +1,42 @@
 import io
+import json
+import subprocess
+import tempfile
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
+import pytest
 from PIL import Image
 from sqlalchemy import select
+
+from app.services import story_media
 
 from app.models import AuditLog, Story
 from app.models.enums import UserRole
 from tests.factories import make_agent, make_group, make_user, staff_headers
 
-# Eng kichik "MP4": ftyp sarlavhasi bilan boshlanadi (tur faylning o'zidan aniqlanadi)
-MP4 = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"\x00" * 2000
+needs_ffmpeg = pytest.mark.skipif(not story_media.ffmpeg_available(), reason="ffmpeg o'rnatilmagan")
+
+
+def _video(w=1280, h=720, seconds=4, audio=True) -> bytes:
+    """ffmpeg bilan sinov videosi (rangli test kadri + ovoz)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "v.mp4"
+        args = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=size={w}x{h}:rate=25:duration={seconds}"]
+        if audio:
+            args += ["-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}"]
+        args += ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-shortest", str(out)]
+        subprocess.run(args, check=True)
+        return out.read_bytes()
+
+
+def _probe(data: bytes) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "x.mp4"
+        p.write_bytes(data)
+        raw = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(p)],
+                             capture_output=True, check=True).stdout
+    return json.loads(raw)
 
 
 def _jpeg(w=2400, h=4000) -> bytes:
@@ -24,7 +51,7 @@ async def _manager(session):
     return staff_headers(u)
 
 
-async def test_image_story_is_resized_and_listed_publicly(http, session):
+async def test_image_story_is_fitted_to_9_16_and_listed_publicly(http, session):
     group = await make_group(session)
     h = await _manager(session)
     r = await http.post("/stories", headers=h, files={"file": ("a.jpg", _jpeg(), "image/jpeg")},
@@ -40,23 +67,58 @@ async def test_image_story_is_resized_and_listed_publicly(http, session):
     f = await http.get(f"/public/stories/files/{s['file']}")
     assert f.status_code == 200 and f.headers["content-type"] == "image/jpeg"
     with Image.open(io.BytesIO(f.content)) as img:
-        assert max(img.size) == 1920
+        assert img.size == story_media.IMAGE_SIZE
 
     log = (await session.execute(select(AuditLog).where(AuditLog.action == "story.create"))).scalar_one()
     assert log.entity_id == s["id"]
 
 
-async def test_video_story_supports_range_requests(http, session):
+def test_image_cover_crop_follows_focus():
+    # Chap yarmi qizil, o'ng yarmi ko'k yotiq rasm: fokus o'ngda bo'lsa natija ko'k
+    img = Image.new("RGB", (2000, 1000), (220, 20, 20))
+    img.paste((20, 20, 220), (1000, 0, 2000, 1000))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    for fx, expect_blue in ((0.0, False), (1.0, True)):
+        out = story_media.process_image(buf.getvalue(), story_media.Edit(fit="cover", focus_x=fx))
+        with Image.open(io.BytesIO(out)) as res:
+            assert res.size == story_media.IMAGE_SIZE
+            r, _, b = res.getpixel((540, 960))
+            assert (b > r) is expect_blue
+
+
+@needs_ffmpeg
+async def test_video_is_reencoded_trimmed_and_served_with_range(http, session):
     h = await _manager(session)
-    r = await http.post("/stories", headers=h, files={"file": ("v.mov", MP4, "video/quicktime")},
-                        data={"expires_hours": "0"})
+    r = await http.post("/stories", headers=h, files={"file": ("v.mov", _video(), "video/quicktime")},
+                        data={"expires_hours": "0", "fit": "cover", "zoom": "1.5", "focus_x": "0.2",
+                              "trim_start": "1", "trim_end": "3"})
     assert r.status_code == 201, r.text
     s = r.json()
     assert s["media_type"] == "video" and s["file"].endswith(".mp4") and s["expires_at"] is None
 
+    f = await http.get(f"/public/stories/files/{s['file']}")
+    info = _probe(f.content)
+    v = next(x for x in info["streams"] if x["codec_type"] == "video")
+    assert (v["codec_name"], v["width"], v["height"]) == ("h264", 720, 1280)
+    assert any(x["codec_type"] == "audio" for x in info["streams"])
+    assert 1.8 <= float(info["format"]["duration"]) <= 2.3  # 1–3 soniya kesib olindi
+
     part = await http.get(f"/public/stories/files/{s['file']}", headers={"Range": "bytes=0-99"})
     assert part.status_code == 206 and len(part.content) == 100
     assert part.headers["content-type"] == "video/mp4"
+
+
+@needs_ffmpeg
+async def test_video_contain_and_mute(http, session):
+    h = await _manager(session)
+    r = await http.post("/stories", headers=h, files={"file": ("v.mp4", _video(640, 360, 2), "video/mp4")},
+                        data={"fit": "contain", "mute": "true"})
+    assert r.status_code == 201, r.text
+    info = _probe((await http.get(f"/public/stories/files/{r.json()['file']}")).content)
+    v = next(x for x in info["streams"] if x["codec_type"] == "video")
+    assert (v["width"], v["height"]) == (720, 1280)
+    assert not any(x["codec_type"] == "audio" for x in info["streams"])
 
 
 async def test_rejects_bad_files_and_values(http, session):
@@ -65,6 +127,13 @@ async def test_rejects_bad_files_and_values(http, session):
     assert pdf.status_code == 400
     junk = await http.post("/stories", headers=h, files={"file": ("a.mp4", b"not a video at all", "video/mp4")})
     assert junk.status_code == 400
+    if story_media.ffmpeg_available():  # ftyp sarlavhasi bor, lekin ichi buzilgan
+        broken = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"\x00" * 2000
+        r = await http.post("/stories", headers=h, files={"file": ("b.mp4", broken, "video/mp4")})
+        assert r.status_code == 400 and "Videoni" in r.json()["detail"]
+    bad_zoom = await http.post("/stories", headers=h, files={"file": ("a.jpg", _jpeg(10, 10), "image/jpeg")},
+                               data={"fit": "cover", "zoom": "5"})
+    assert bad_zoom.status_code == 400
     bad_exp = await http.post("/stories", headers=h, files={"file": ("a.jpg", _jpeg(10, 10), "image/jpeg")},
                               data={"expires_hours": "5"})
     assert bad_exp.status_code == 400
