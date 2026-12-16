@@ -30,7 +30,10 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
   const [dragY, setDragY] = useState(0)
   const video = useRef<HTMLVideoElement>(null)
   const elapsed = useRef(0)
-  const press = useRef<{ t: number; x: number; y: number; held: boolean } | null>(null)
+  const press = useRef<{ t: number; x: number; y: number; held: boolean; dismiss?: boolean } | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const storiesRef = useRef(stories)
+  storiesRef.current = stories
   const story = stories[index]
   const reactable = canReact()
   const [text, setText] = useState('')
@@ -46,16 +49,17 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
   }, [index, stories.length, onClose])
   const prev = () => (index > 0 ? setIndex(index - 1) : (elapsed.current = 0))
 
-  // Yangi istoriya: holat noldan, ko'rildi deb belgilanadi
+  // Yangi istoriya: holat noldan, ko'rildi deb belgilanadi.
+  // Faqat istoriya almashganda — like bosilib ro'yxat yangilansa, video qayta yuklanmasligi kerak.
   useEffect(() => {
     setProgress(0)
     setReady(false)
     elapsed.current = 0
     markSeen(story.id)
     // Keyingi rasmni oldindan yuklab qo'yamiz — almashganda kutilmasin
-    const n = stories[index + 1]
+    const n = storiesRef.current[index + 1]
     if (n?.media_type === 'image') new Image().src = storyFileUrl(n.file)
-  }, [story.id, index, stories])
+  }, [story.id, index])
 
   // Ochiq paytda: sahifa aylanmaydi, Telegram pastga surishda yopilmaydi
   useEffect(() => {
@@ -114,6 +118,13 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
   }, [holdPause, ready, muted, story.media_type, story.id])
 
   function onPointerDown(e: React.PointerEvent) {
+    // Izoh yozilayotgan bo'lsa: bosish faqat klaviaturani yopadi, istoriya almashmaydi
+    if (typing || document.activeElement === input.current) {
+      press.current = { t: Date.now(), x: e.clientX, y: e.clientY, held: false, dismiss: true }
+      input.current?.blur()
+      setTyping(false)
+      return
+    }
     press.current = { t: Date.now(), x: e.clientX, y: e.clientY, held: false }
     window.setTimeout(() => {
       if (press.current && !press.current.held && Date.now() - press.current.t >= HOLD_MS) {
@@ -124,7 +135,7 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
   }
 
   function onPointerMove(e: React.PointerEvent) {
-    if (!press.current) return
+    if (!press.current || press.current.dismiss) return
     const dy = e.clientY - press.current.y
     if (dy > 0) setDragY(dy)
   }
@@ -134,6 +145,7 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
     press.current = null
     setPaused(false)
     if (!p) return
+    if (p.dismiss) return setDragY(0)
     if (e.clientY - p.y > 90) return onClose() // pastga surildi
     setDragY(0)
     if (p.held || Math.abs(e.clientX - p.x) > 30) return
@@ -304,10 +316,11 @@ export function StoryViewer({ stories, start, onClose, onLiked }: {
             {reactable && (
               <form onSubmit={submitComment} className="pointer-events-auto flex items-center gap-2">
                 <input
+                  ref={input}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onFocus={() => setTyping(true)}
-                  onBlur={() => !text.trim() && setTyping(false)}
+                  onBlur={() => setTyping(false)}
                   maxLength={500}
                   enterKeyHint="send"
                   placeholder="Izoh yozing…"
