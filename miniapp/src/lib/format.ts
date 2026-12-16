@@ -3,7 +3,8 @@
 export const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 
 function group(int: string): string {
-  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  // Bo'linmaydigan bo'shliq: "$2 300" hech qachon ikki qatorga bo'linib ketmasin
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')
 }
 
 export function money(amount: number | string, currency: string): string {
@@ -11,7 +12,7 @@ export function money(amount: number | string, currency: string): string {
   const cents = Math.round(Math.abs(v) * 100) % 100 !== 0
   const [int, frac] = Math.abs(v).toFixed(cents ? 2 : 0).split('.')
   const s = (v < 0 ? '−' : '') + group(int) + (frac ? `,${frac}` : '')
-  return currency === 'USD' ? (v < 0 ? `−$${s.slice(1)}` : `$${s}`) : `${s} so'm`
+  return currency === 'USD' ? (v < 0 ? `−$${s.slice(1)}` : `$${s}`) : `${s}\u00A0so'm`
 }
 
 /**

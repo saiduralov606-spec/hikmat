@@ -65,15 +65,15 @@ export function CatalogPage() {
       <header className="flex items-center gap-3.5 px-screen pb-3 pt-[18px]">
         <StoryLogo />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span data-latin className="text-[23px] font-extrabold leading-tight tracking-[-0.4px]">Hikmat Travel</span>
+          <span data-latin className="whitespace-nowrap text-[min(23px,6.1vw)] font-extrabold leading-tight tracking-[-0.4px]">Hikmat Travel</span>
           <span className="text-[15px] font-semibold text-sand-dark">Umra ziyoratlari</span>
         </div>
         <HeaderCall />
       </header>
 
-      <div className="flex items-start justify-between gap-3 px-screen pb-[14px] pt-1.5">
+      <div className="flex items-start justify-between gap-2.5 px-screen pb-[14px] pt-1.5">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="m-0 text-2xl font-extrabold tracking-[-0.4px]">Assalomu alaykum!</h1>
+          <h1 className="m-0 whitespace-nowrap text-[min(24px,6.3vw)] font-extrabold tracking-[-0.4px]">Assalomu alaykum!</h1>
           <p className="m-0 text-[15px] text-ink-muted">Sizga mos Umra paketini tanlang</p>
         </div>
         <ScriptToggle compact className="mt-0.5" />

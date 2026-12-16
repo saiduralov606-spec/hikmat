@@ -142,14 +142,14 @@ function Slide({ item, index, total, single }: { item: Featured; index: number; 
         </div>
         <div className="flex items-end justify-between gap-3">
           {price !== null ? (
-            <span className="flex items-baseline gap-1">
-              <span className="text-2xl font-extrabold">{money(price, pkg.currency)}</span>
+            <span className="flex items-baseline gap-1 whitespace-nowrap">
+              <span className="text-[min(24px,6.4vw)] font-extrabold">{money(price, pkg.currency)}</span>
               {priceVaries(pkg, group) && <span className="text-[14px] text-white/75">dan</span>}
             </span>
           ) : (
             <span />
           )}
-          <span className="inline-flex h-10 items-center gap-1 rounded-btn bg-surface px-3.5 text-[15px] font-extrabold text-primary-dark">
+          <span className="inline-flex h-10 shrink-0 items-center gap-1 rounded-btn bg-surface px-3.5 text-[15px] font-extrabold text-primary-dark">
             Batafsil
             <ChevronRight size={16} strokeWidth={2.4} aria-hidden />
           </span>

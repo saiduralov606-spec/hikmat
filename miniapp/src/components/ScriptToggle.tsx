@@ -13,6 +13,24 @@ const OPTIONS: { value: Script; label: string; short: string }[] = [
  */
 export function ScriptToggle({ compact, className }: { compact?: boolean; className?: string }) {
   const current = useScript()
+  if (compact) {
+    // Sarlavha yonida joy kam: bitta kichik tugma, bosilganda boshqa yozuvga o'tadi
+    const target = OPTIONS.find((o) => o.value !== current)!
+    return (
+      <button
+        data-latin
+        type="button"
+        onClick={() => {
+          haptic('light')
+          applyScript(target.value)
+        }}
+        aria-label={target.value === 'cyr' ? "Kirill yozuviga o'tish" : "Lotin yozuviga o'tish"}
+        className={cn('inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-[14px] font-extrabold text-primary-dark shadow-card', className)}
+      >
+        {target.short}
+      </button>
+    )
+  }
   return (
     <div
       data-latin
