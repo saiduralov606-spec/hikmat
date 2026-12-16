@@ -9,7 +9,7 @@ import { photoUrl } from './Photo'
 
 /**
  * Katalog tepasidagi karusel: eng qiziqarli takliflar (lib/packages.ts → pickFeatured).
- * Barmoq bilan suriladi (scroll-snap), o'zi ham 5 soniyada almashadi; bosilsa — paketning aynan shu sanasi ochiladi.
+ * Barmoq bilan suriladi (scroll-snap), o'zi ham 4 soniyada almashadi; bosilsa — paketning aynan shu sanasi ochiladi.
  */
 
 const BADGE: Record<FeaturedKind, { label: (f: Featured) => string; icon: LucideIcon; className: string }> = {
@@ -20,8 +20,8 @@ const BADGE: Record<FeaturedKind, { label: (f: Featured) => string; icon: Lucide
   premium: { label: () => 'Premium', icon: Crown, className: 'bg-sand text-sand-on' },
 }
 
-const AUTOPLAY_MS = 5000
-const PAUSE_AFTER_TOUCH_MS = 8000
+const AUTOPLAY_MS = 4000
+const PAUSE_AFTER_TOUCH_MS = 6000
 
 export function FeaturedCarousel({ items }: { items: Featured[] }) {
   const track = useRef<HTMLDivElement>(null)
@@ -40,12 +40,17 @@ export function FeaturedCarousel({ items }: { items: Featured[] }) {
 
   const goTo = (i: number) => {
     const el = track.current
-    const slide = el?.children[i] as HTMLElement | undefined
-    if (el && slide) el.scrollTo({ left: slide.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' })
+    const first = el?.firstElementChild as HTMLElement | null
+    if (!el || !first) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // iOS'da scroll-snap dasturiy silliq surishni to'xtatib qo'yadi — surish vaqtida o'chirib turamiz
+    el.style.scrollSnapType = 'none'
+    el.scrollTo({ left: i * (first.offsetWidth + 12), behavior: reduced ? 'auto' : 'smooth' })
+    window.setTimeout(() => (el.style.scrollSnapType = ''), 700)
   }
 
   useEffect(() => {
-    if (items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (items.length < 2) return
     const id = window.setInterval(() => {
       if (Date.now() < pausedUntil.current || document.hidden) return
       goTo((activeRef.current + 1) % items.length)
