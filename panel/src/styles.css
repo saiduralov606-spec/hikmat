@@ -2506,3 +2506,10 @@ fieldset.plain legend {
 .inline-row .input {
   flex: 1;
 }
+
+/* Namuna matni kiritilgan qiymatga o'xshamasin (Sozlamalar: "12850" bo'sh maydonni to'ldirilgandek ko'rsatardi) */
+.input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.6;
+  font-style: italic;
+}

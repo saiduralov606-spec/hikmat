@@ -74,7 +74,7 @@ function BookingRules() {
         </label>
       </fieldset>
       <label className="field"><span>Dollar kursi: 1 USD = ? so'm (ixtiyoriy)</span>
-        <input className="input" inputMode="decimal" value={f.usd_rate ?? ''} onChange={(e) => setF({ ...f, usd_rate: e.target.value.replace(',', '.') })} placeholder="12800" />
+        <input className="input" inputMode="decimal" value={f.usd_rate ?? ''} onChange={(e) => setF({ ...f, usd_rate: e.target.value.replace(',', '.') })} placeholder="Masalan: 12850 — kiritilmagan" />
         <span className="muted small">Mini App'da dollar narx ostida «≈ X mln so'm» ko'rinadi. So'mda to'lov kiritilganda ham formaga oldindan qo'yiladi</span>
       </label>
       <p className="muted small">
@@ -132,10 +132,10 @@ function PaymentInfoForm() {
       </p>
       <div className="row-2">
         <label className="field"><span>Karta raqami</span>
-          <input className="input" inputMode="numeric" value={f.card_number} onChange={set('card_number')} placeholder="8600 1234 5678 9012" />
+          <input className="input" inputMode="numeric" value={f.card_number} onChange={set('card_number')} placeholder="Masalan: 8600 1234 5678 9012" />
         </label>
         <label className="field"><span>Karta egasi</span>
-          <input className="input" value={f.card_holder} onChange={set('card_holder')} maxLength={120} placeholder="SAIDMUBORAK ..." />
+          <input className="input" value={f.card_holder} onChange={set('card_holder')} maxLength={120} placeholder="Masalan: ALIYEV VALI" />
         </label>
       </div>
       <label className="field"><span>Bank rekvizitlari (ixtiyoriy)</span>
