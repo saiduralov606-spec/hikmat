@@ -20,7 +20,7 @@ export function Gallery({ photos, alt, className }: { photos: string[]; alt: str
           const el = e.currentTarget
           setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)))
         }}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+        className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto"
         aria-roledescription="galereya"
         aria-label={`${alt}: ${photos.length} ta rasm`}
       >

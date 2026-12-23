@@ -68,7 +68,7 @@ export function FeaturedCarousel({ items }: { items: Featured[] }) {
         onScroll={onScroll}
         onPointerDown={pause}
         onTouchStart={pause}
-        className="no-scrollbar flex snap-x snap-mandatory scroll-px-screen gap-3 overflow-x-auto px-screen"
+        className="no-scrollbar relative flex snap-x snap-mandatory scroll-px-screen gap-3 overflow-x-auto px-screen"
       >
         {items.map((f, i) => (
           <Slide key={f.pkg.id} item={f} index={i} total={items.length} single={items.length === 1} />

@@ -9,7 +9,9 @@
 @tailwind utilities;
 
 @layer base {
+  /* Ilova faqat tikka suriladi: biror element ekrandan chiqib ketsa ham sahifa yonga surilmasin */
   html {
+    overflow-x: hidden; /* brauzer oynasiga o'tadi; body'ga qo'yilmaydi — sticky buzilmasin */
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }

@@ -97,7 +97,8 @@ export function FilterChip({ active, className, onClick, type = 'button', ...res
         onClick?.(e)
       }}
       className={cn(
-        'h-9 shrink-0 rounded-[18px] px-4 text-[15px] font-semibold transition',
+        // relative: ichidagi sr-only (absolute) yozuv sahifani yonga kengaytirmasin
+        'relative h-9 shrink-0 rounded-[18px] px-4 text-[15px] font-semibold transition',
         active ? 'border border-primary bg-primary text-white' : 'border border-line bg-surface text-ink',
         className,
       )}

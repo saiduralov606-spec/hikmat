@@ -88,7 +88,7 @@ export function CatalogPage() {
       )}
 
       {filters.length > 1 && (
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-screen pb-[14px]" role="group" aria-label="Oy bo'yicha saralash">
+        <div className="no-scrollbar relative flex gap-2 overflow-x-auto px-screen pb-[14px]" role="group" aria-label="Oy bo'yicha saralash">
           {filters.map((f) => (
             <FilterChip key={f.key} active={f.key === filter.key} onClick={() => setFilterKey(f.key)}>
               {f.label}

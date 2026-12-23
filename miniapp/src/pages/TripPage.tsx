@@ -148,7 +148,7 @@ function TripLoader() {
     <>
       <Header code={trip.code} />
       {others.length > 0 && (
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-screen pb-[14px]" role="group" aria-label="Bronlarim">
+        <div className="no-scrollbar relative flex gap-2 overflow-x-auto px-screen pb-[14px]" role="group" aria-label="Bronlarim">
           {others.map((b) => (
             <FilterChip
               key={b.id}
