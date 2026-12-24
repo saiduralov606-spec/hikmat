@@ -160,3 +160,35 @@ server {
         try_files $uri /index.html;
     }
 }
+
+# Hamroh sayohat ilovasi: alohida loyiha, ~/hamroh papkasida, o'z konteynerida ishlaydi (deploy uning o'z omborida).
+# Bu yerda faqat HTTPS manzili. Sertifikati alohida: /etc/letsencrypt/live/hamroh/
+# Olib tashlash: shu blokni o'chiring, keyin `certbot delete --cert-name hamroh`.
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name hamroh.13-51-72-133.sslip.io;
+
+    ssl_certificate     /etc/letsencrypt/live/hamroh/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hamroh/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header X-Content-Type-Options nosniff always;
+    client_max_body_size 26m;  # fikr: 4 ta surat, har biri 6 MB gacha
+    gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+
+    proxy_set_header Host $host;
+    # $proxy_add_x_forwarded_for emas: mijoz yozib yuborgan soxta manzil qo'shilib ketmasin
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+
+    location / {
+        proxy_pass http://172.17.0.1:8090;
+    }
+
+    location /admin {
+        client_max_body_size 90m;  # panelda joyga birdan 8 ta surat qo'yiladi
+        proxy_pass http://172.17.0.1:8090;
+    }
+}
